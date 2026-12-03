@@ -37,6 +37,7 @@
 	redir @legacyApp /{http.regexp.legacyApp.1} 308
 
 	handle /_expo/* {
+		header Cache-Control "public, max-age=31536000, immutable"
 		root * /srv/mobile-web
 		file_server
 	}

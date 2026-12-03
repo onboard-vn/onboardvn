@@ -8,8 +8,16 @@ import type {
   VenueType,
 } from '@onboard/shared';
 import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { api } from '../../api/client';
 import { Button, Chip, Heading, Hint } from '../../ui/primitives';
 import { useLoad } from '../../ui/use-load';
@@ -26,7 +34,6 @@ import {
   provinceCenter,
 } from '../location/nearest-province';
 import { readStored, writeStored } from '../shelf/local-storage';
-import { CafeMap } from './cafe-map';
 
 import {
   mapFiltersToParams,
@@ -36,6 +43,8 @@ import {
 } from './filters';
 import { getActiveLanguage, t } from '../../ui/i18n';
 import { useAppPreferences } from '../../ui/preferences';
+
+const CafeMap = lazy(() => import('./map-widgets').then((m) => ({ default: m.CafeMap })));
 
 const PROVINCE_KEY = 'onboard.map.province';
 
@@ -335,7 +344,9 @@ export function MapScreen() {
             {panel}
           </ScrollView>
           <View style={styles.mapBox}>
-            <CafeMap pins={pinItems} fitToPins={fitToPins} center={center} />
+            <Suspense fallback={<ActivityIndicator />}>
+              <CafeMap pins={pinItems} fitToPins={fitToPins} center={center} />
+            </Suspense>
           </View>
         </View>
       ) : (
@@ -343,7 +354,9 @@ export function MapScreen() {
           {panel}
           {showList ? null : (
             <View style={styles.mapBoxNarrow}>
-              <CafeMap pins={pinItems} fitToPins={fitToPins} center={center} />
+              <Suspense fallback={<ActivityIndicator />}>
+                <CafeMap pins={pinItems} fitToPins={fitToPins} center={center} />
+              </Suspense>
             </View>
           )}
         </ScrollView>

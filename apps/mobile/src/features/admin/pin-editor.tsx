@@ -1,12 +1,15 @@
 import { t } from '../../ui/i18n';
 import { useAppPreferences } from '../../ui/preferences';
-import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { lazy, Suspense, useRef, useState } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../ui/primitives';
 import { themeStyles, colors, space } from '../../ui/theme';
-import PinEditorMap, { pinMapAvailable } from './pin-editor-map';
 import { isOutsideVietnam, type RecenterTarget } from './pin-types';
 import { ErrorText, Field, SmallButton } from './ui';
+
+const PinEditorMap = lazy(() =>
+  import('../map/map-widgets').then((m) => ({ default: m.AdminPinEditorMap })),
+);
 
 interface NominatimResult {
   lat: string;
@@ -92,7 +95,7 @@ export function PinEditor({
     <View style={{ gap: space.sm }}>
       <Text style={styles.label}>{t('Vị trí trên bản đồ')}</Text>
 
-      {pinMapAvailable ? (
+      {Platform.OS === 'web' ? (
         <>
           <View style={styles.searchRow}>
             <View style={{ flex: 1 }}>
@@ -123,12 +126,14 @@ export function PinEditor({
         </>
       ) : null}
 
-      <PinEditorMap
-        lat={lat}
-        lng={lng}
-        onPick={(la, ln) => onChange(la, ln)}
-        recenterTo={recenterTo}
-      />
+      <Suspense fallback={<ActivityIndicator />}>
+        <PinEditorMap
+          lat={lat}
+          lng={lng}
+          onPick={(la, ln) => onChange(la, ln)}
+          recenterTo={recenterTo}
+        />
+      </Suspense>
 
       <View style={styles.coords}>
         <CoordInput label={t('Vĩ độ (lat)')} value={lat} onChange={(v) => onChange(v, lng)} />

@@ -1,11 +1,15 @@
 import { t, translateKnown } from '../../ui/i18n';
 import { useAppPreferences } from '../../ui/preferences';
-import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { lazy, Suspense, useRef, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Button, Hint } from '../../ui/primitives';
 import { themeStyles, colors, space } from '../../ui/theme';
 import { Field, formStyles } from './form-bits';
-import PinEditorMap, { type RecenterTarget } from './pin-editor-map';
+import type { RecenterTarget } from './pin-editor-map';
+
+const PinEditorMap = lazy(() =>
+  import('../map/map-widgets').then((m) => ({ default: m.CafePinEditorMap })),
+);
 
 const VN_LAT_RANGE = [8, 24] as const;
 const VN_LNG_RANGE = [102, 110] as const;
@@ -125,12 +129,14 @@ export function PinEditor({
         </Text>
       ))}
 
-      <PinEditorMap
-        lat={lat}
-        lng={lng}
-        onPick={(la, ln) => onChange(la, ln)}
-        recenterTo={recenterTo}
-      />
+      <Suspense fallback={<ActivityIndicator />}>
+        <PinEditorMap
+          lat={lat}
+          lng={lng}
+          onPick={(la, ln) => onChange(la, ln)}
+          recenterTo={recenterTo}
+        />
+      </Suspense>
 
       <View style={formStyles.row}>
         <View style={formStyles.grow}>
