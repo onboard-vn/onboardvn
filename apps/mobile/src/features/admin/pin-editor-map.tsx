@@ -3,8 +3,6 @@ import { useAppPreferences } from '../../ui/preferences';
 import { Hint } from '../../ui/primitives';
 import type { PinEditorMapProps } from './pin-types';
 
-export const pinMapAvailable = false;
-
 export default function PinEditorMap(_props: PinEditorMapProps) {
   useAppPreferences();
   return (
