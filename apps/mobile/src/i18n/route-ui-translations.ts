@@ -897,6 +897,18 @@ export const routeUiTranslations: Record<string, { vi: string; en: string }> = {
     vi: 'Tiếng Việt',
     en: 'Vietnamese',
   },
+  'Không thể tiếp tục với Google. Hãy thử lại hoặc dùng email.': {
+    vi: 'Không thể tiếp tục với Google. Hãy thử lại hoặc dùng email.',
+    en: 'Could not continue with Google. Try again or use email.',
+  },
+  'Hoặc đăng ký bằng email': {
+    vi: 'Hoặc đăng ký bằng email',
+    en: 'Or sign up with email',
+  },
+  'Đang xử lý…': {
+    vi: 'Đang xử lý…',
+    en: 'Please wait…',
+  },
   'Tiếp tục với Google': {
     vi: 'Tiếp tục với Google',
     en: 'Continue with Google',

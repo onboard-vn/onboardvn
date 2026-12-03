@@ -99,7 +99,7 @@ Tunnel `onboard` quản lý trên dashboard Cloudflare (Networking → Tunnels),
 2. Chạy: `dc --profile tunnel up -d cloudflared` (định nghĩa `dc` ở mục VPS bên dưới).
 3. Dashboard → tunnel `onboard` → Public hostname: `onboard.j2teamnnl.com` → `HTTP` → `caddy:8080`.
 4. `.env.prod`: `BETTER_AUTH_URL` và `WEB_ORIGIN` → `https://onboard.j2teamnnl.com`, rồi `dc up -d api web`. Auth chỉ nhận một origin, nên sau bước này đăng nhập qua URL `*.ts.net` sẽ không còn chạy.
-5. Google OAuth (nếu bật): redirect URI → `https://onboard.j2teamnnl.com/api/auth/callback/google`.
+5. Google OAuth: màn đăng ký web hiển thị nút Google khi API có đủ `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET`. Cấu hình redirect URI → `https://onboard.j2teamnnl.com/api/auth/callback/google`.
 
 ### Website = app Expo (web build tĩnh)
 
