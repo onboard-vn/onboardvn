@@ -131,6 +131,11 @@ export function createApp({
     return csrfMiddleware(c, next);
   });
 
+  app.get('/api/auth-capabilities', (c) => {
+    c.header('Cache-Control', 'no-store');
+    return c.json({ google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) });
+  });
+
   app.on(['GET', 'POST'], '/api/auth/*', (c) => auth.handler(c.req.raw));
 
   if (env.MOBILE_WEB_DIR) {

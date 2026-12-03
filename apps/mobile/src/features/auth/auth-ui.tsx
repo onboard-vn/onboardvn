@@ -31,11 +31,13 @@ export function Page({ children, maxWidth = 720 }: { children: ReactNode; maxWid
 export function AuthShell({
   title,
   description,
+  prominentTitle = false,
   next,
   children,
 }: {
   title: string;
   description?: string;
+  prominentTitle?: boolean;
   next?: string | null;
   children: ReactNode;
 }) {
@@ -44,9 +46,15 @@ export function AuthShell({
   if (loading) return <ActivityIndicator style={styles.spinner} />;
   if (user) return <Redirect href={(next || '/') as Href} />;
   return (
-    <Page maxWidth={420}>
+    <Page maxWidth={prominentTitle ? 480 : 420}>
       <Card>
-        <Heading>{title}</Heading>
+        {prominentTitle ? (
+          <Text accessibilityRole="header" style={styles.title}>
+            {title}
+          </Text>
+        ) : (
+          <Heading>{title}</Heading>
+        )}
         {description ? <Hint>{description}</Hint> : null}
         {children}
       </Card>
@@ -57,21 +65,23 @@ export function AuthShell({
 export function Field({
   label,
   hint,
+  error,
   ...input
-}: TextInputProps & { label: string; hint?: string }) {
+}: TextInputProps & { label: string; hint?: string; error?: string | null }) {
   useAppPreferences();
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, error && { borderColor: colors.danger }]}
         placeholderTextColor={colors.muted}
         autoCapitalize="none"
         autoCorrect={false}
         accessibilityLabel={label}
+        accessibilityHint={error ?? hint}
         {...input}
       />
-      {hint ? <Hint>{hint}</Hint> : null}
+      {error ? <FormError message={error} /> : hint ? <Hint>{hint}</Hint> : null}
     </View>
   );
 }
@@ -108,6 +118,7 @@ const styles = themeStyles(() =>
     content: { padding: space.lg, alignItems: 'center', flexGrow: 1 },
     column: { width: '100%', gap: space.md },
     spinner: { marginTop: 48 },
+    title: { fontSize: 28, fontWeight: '700', color: colors.text },
     field: { gap: space.xs },
     label: { fontSize: 14, fontWeight: '600', color: colors.text },
     input: {
@@ -116,6 +127,7 @@ const styles = themeStyles(() =>
       borderRadius: radius,
       paddingHorizontal: space.md,
       paddingVertical: space.sm,
+      minHeight: 44,
       fontSize: 16,
       color: colors.text,
       backgroundColor: colors.card,

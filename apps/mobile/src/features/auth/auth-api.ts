@@ -11,6 +11,8 @@ interface UrlResult {
 
 const post = <T = unknown>(path: string, body: unknown) => api<T>(path, { method: 'POST', body });
 
+export const getAuthCapabilities = () => api<{ google: boolean }>('/auth-capabilities');
+
 export const signUpEmail = (input: {
   email: string;
   password: string;
@@ -36,8 +38,13 @@ export const listProviders = () =>
 export async function startSocial(
   kind: 'sign-in/social' | 'link-social',
   callbackURL: string,
+  errorCallbackURL?: string,
 ): Promise<void> {
-  const res = await post<UrlResult>(`/auth/${kind}`, { provider: 'google', callbackURL });
+  const res = await post<UrlResult>(`/auth/${kind}`, {
+    provider: 'google',
+    callbackURL,
+    errorCallbackURL,
+  });
   if (!res.url) throw new Error('Missing redirect url');
   window.location.href = res.url;
 }
