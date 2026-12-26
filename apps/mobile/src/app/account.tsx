@@ -11,6 +11,7 @@ import { privacyValuesFrom, type AccountMe } from '../features/account/privacy-t
 import { PrivacySettings } from '../features/account/privacy-settings';
 import { ProfileForm } from '../features/account/profile-form';
 import { Page } from '../features/auth/auth-ui';
+import { MyAreaCard } from '../features/midpoint/my-area-card';
 import { Card, Hint } from '../ui/primitives';
 import { themeStyles, colors, space } from '../ui/theme';
 import { useLoad } from '../ui/use-load';
@@ -53,6 +54,7 @@ function AccountContent() {
         <Text style={styles.sectionTitle}>{t('Mã mời kết bạn (QR)')}</Text>
         <FriendQr />
       </Card>
+      <MyAreaCard provinceCode={u.provinceCode ?? undefined} />
       <PrivacySettings initial={privacyValuesFrom(u)} />
       <AccountSecurity />
     </>

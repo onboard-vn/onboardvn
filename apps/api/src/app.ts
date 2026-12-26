@@ -41,6 +41,7 @@ import {
 } from './modules/plays/routes.js';
 import { createBggClientFromEnv, type BggPlaysSource } from './modules/play-imports/bgg-client.js';
 import { playImportRoutes } from './modules/play-imports/routes.js';
+import { midpointRoutes, myAreaRoutes } from './modules/midpoint/routes.js';
 import { suggestRoutes } from './modules/suggest/routes.js';
 import { wishlistRoutes } from './modules/wishlist/routes.js';
 import { userRoutes } from './modules/users/routes.js';
@@ -71,7 +72,9 @@ export function createApp({
     .route('/me/events', meEventsRoutes)
     .route('/me', myPlayRoutes)
     .route('/me/play-imports', playImportRoutes({ rateLimit, bgg }))
+    .route('/me/area', myAreaRoutes)
     .route('/events', eventRoutes({ rateLimit }))
+    .route('/events', midpointRoutes)
     .route('/events-admin', adminEventRoutes)
     .route('/clubs', clubRoutes({ rateLimit }))
     .route('/clubs', clubScopedRoutes)

@@ -1,8 +1,15 @@
-import type { MeetupCreateInput, MeetupUpdateInput, MeetupVisibility } from '@onboard/shared';
+import {
+  UNDECIDED_VENUE_LABEL,
+  type MeetupCreateInput,
+  type MeetupUpdateInput,
+  type MeetupVisibility,
+} from '@onboard/shared';
 import { localDateTimeInputToIso } from './time';
 
+export type PlaceMode = 'cafe' | 'address' | 'undecided';
+
 export interface EventPlaceInput {
-  placeMode: 'cafe' | 'address';
+  placeMode: PlaceMode;
   cafeId: string | null;
   addressLine: string;
   provinceCode: string;
@@ -19,6 +26,9 @@ export interface EventFormFields extends EventPlaceInput {
   clubId?: string;
 }
 
+const addressFor = ({ placeMode, addressLine }: EventPlaceInput) =>
+  placeMode === 'undecided' ? UNDECIDED_VENUE_LABEL : addressLine.trim();
+
 /** `POST /events` body: omitted (`undefined`) keys mean "not set" — `meetupCreateSchema` fields
  * are optional, not nullable. */
 export function buildCreatePayload(
@@ -33,9 +43,9 @@ export function buildCreatePayload(
     ...(fields.placeMode === 'cafe'
       ? { cafeId: fields.cafeId! }
       : {
-          addressLine: fields.addressLine.trim(),
+          addressLine: addressFor(fields),
           provinceCode: fields.provinceCode,
-          wardCode: fields.wardCode || undefined,
+          wardCode: (fields.placeMode === 'address' && fields.wardCode) || undefined,
         }),
     capacity: fields.capacity ? Number(fields.capacity) : undefined,
     visibility: fields.visibility,
@@ -58,9 +68,9 @@ export function buildUpdatePayload(fields: EventFormFields): MeetupUpdateInput {
       ? { cafeId: fields.cafeId!, addressLine: null }
       : {
           cafeId: null,
-          addressLine: fields.addressLine.trim(),
+          addressLine: addressFor(fields),
           provinceCode: fields.provinceCode,
-          wardCode: fields.wardCode || null,
+          wardCode: (fields.placeMode === 'address' && fields.wardCode) || null,
         }),
     capacity: fields.capacity ? Number(fields.capacity) : null,
     visibility: fields.visibility,

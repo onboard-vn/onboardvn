@@ -4,6 +4,7 @@ export * from './cafes.js';
 export * from './games.js';
 export * from './locations.js';
 export * from './meetups.js';
+export * from './midpoint.js';
 export * from './shelf.js';
 export * from './social.js';
 export * from './scoring.js';

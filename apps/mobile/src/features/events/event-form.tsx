@@ -1,8 +1,9 @@
-import type {
-  MeetupCreateResponseDto,
-  MeetupDetailDto,
-  MeetupVisibility,
-  ProvinceDto,
+import {
+  UNDECIDED_VENUE_LABEL,
+  type MeetupCreateResponseDto,
+  type MeetupDetailDto,
+  type MeetupVisibility,
+  type ProvinceDto,
 } from '@onboard/shared';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -12,7 +13,7 @@ import { Segmented } from '../../ui/primitives';
 import { themeStyles, colors, space } from '../../ui/theme';
 import { CafePicker, type CafeOption } from './cafe-picker';
 import { DateField } from './date-field';
-import { buildCreatePayload, buildUpdatePayload } from './form-payload';
+import { buildCreatePayload, buildUpdatePayload, type PlaceMode } from './form-payload';
 import { InviteShare } from './invite-share';
 import { Select } from './select';
 import { ShelfGamePicker } from './shelf-game-picker';
@@ -114,8 +115,13 @@ export function EventForm({
   const [endsAt, setEndsAt] = useState(
     initial?.endsAt ? isoToLocalDateTimeInputValue(initial.endsAt) : '',
   );
-  const [placeMode, setPlaceMode] = useState<'cafe' | 'address'>(
-    initial?.cafe || prefillCafe ? 'cafe' : initial?.addressLine ? 'address' : 'cafe',
+  const undecidedInitially = initial?.addressLine === UNDECIDED_VENUE_LABEL;
+  const [placeMode, setPlaceMode] = useState<PlaceMode>(
+    initial?.cafe || prefillCafe || !initial?.addressLine
+      ? 'cafe'
+      : undecidedInitially
+        ? 'undecided'
+        : 'address',
   );
   const [cafe, setCafe] = useState<CafeOption | null>(
     initial?.cafe
@@ -128,7 +134,9 @@ export function EventForm({
         }
       : (prefillCafe ?? null),
   );
-  const [addressLine, setAddressLine] = useState(initial?.addressLine ?? '');
+  const [addressLine, setAddressLine] = useState(
+    undecidedInitially ? '' : (initial?.addressLine ?? ''),
+  );
   const [provinceCode, setProvinceCode] = useState(initial?.provinceCode ?? '');
   const [wardCode, setWardCode] = useState(initial?.wardCode ?? '');
   const [capacity, setCapacity] = useState(initial?.capacity ? String(initial.capacity) : '');
@@ -173,6 +181,10 @@ export function EventForm({
     }
     if (placeMode === 'address' && (!addressLine.trim() || !provinceCode)) {
       setError('Hãy nhập địa chỉ và chọn tỉnh/thành');
+      return;
+    }
+    if (placeMode === 'undecided' && !provinceCode) {
+      setError('Hãy chọn tỉnh/thành');
       return;
     }
     const fields = {
@@ -262,6 +274,7 @@ export function EventForm({
           options={[
             { value: 'cafe', label: 'Chọn quán' },
             { value: 'address', label: 'Địa chỉ tự do' },
+            { value: 'undecided', label: 'Chọn sau' },
           ]}
         />
         {placeMode === 'cafe' ? (
@@ -275,13 +288,19 @@ export function EventForm({
           )
         ) : (
           <View style={{ gap: space.sm }}>
-            <TextField
-              label={t('Địa chỉ')}
-              placeholder={t('Địa chỉ')}
-              maxLength={300}
-              value={addressLine}
-              onChangeText={setAddressLine}
-            />
+            {placeMode === 'address' ? (
+              <TextField
+                label={t('Địa chỉ')}
+                placeholder={t('Địa chỉ')}
+                maxLength={300}
+                value={addressLine}
+                onChangeText={setAddressLine}
+              />
+            ) : (
+              <Muted>
+                {t('Tạo kèo trước, rồi cả nhóm chọn vị trí để tìm quán ở giữa trong trang kèo.')}
+              </Muted>
+            )}
             <Select
               label={t('Tỉnh/thành')}
               placeholder={t('Chọn tỉnh/thành')}
@@ -289,12 +308,14 @@ export function EventForm({
               options={provinces.map((p) => ({ value: p.code, label: p.name }))}
               onChange={setProvinceCode}
             />
-            <TextField
-              label={t('Mã phường/xã (tùy chọn)')}
-              value={wardCode}
-              onChangeText={setWardCode}
-              autoCapitalize="none"
-            />
+            {placeMode === 'address' ? (
+              <TextField
+                label={t('Mã phường/xã (tùy chọn)')}
+                value={wardCode}
+                onChangeText={setWardCode}
+                autoCapitalize="none"
+              />
+            ) : null}
           </View>
         )}
       </Box>

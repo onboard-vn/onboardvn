@@ -1,4 +1,4 @@
-import { t } from '../../../ui/i18n';
+import { t, translateKnown } from '../../../ui/i18n';
 import { useAppPreferences } from '../../../ui/preferences';
 import type { MeetupDetailDto } from '@onboard/shared';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -20,6 +20,7 @@ import {
   TextLink,
   Title,
 } from '../../../features/events/ui';
+import { MidpointSection } from '../../../features/midpoint/midpoint-section';
 import { useFetch } from '../../../features/use-fetch';
 import { themeStyles, colors, space } from '../../../ui/theme';
 
@@ -46,6 +47,9 @@ export default function EventDetailPage() {
   const isCreator = !!user && !!meetup && user.id === meetup.createdBy.id;
   const viewerTableId =
     (user && meetup?.tables.find((t) => t.seatedUsers.some((u) => u.id === user.id))?.id) ?? null;
+  const canPlanVenue =
+    meetup?.status === 'scheduled' &&
+    (isCreator || meetup.viewerStatus === 'going' || meetup.viewerStatus === 'maybe');
   const viewerGoing = meetup?.viewerStatus === 'going';
   const loginNext = encodeURIComponent(`/events/${slug}${code ? `?code=${code}` : ''}`);
 
@@ -74,7 +78,7 @@ export default function EventDetailPage() {
               {meetup.cafe ? (
                 <TextLink to={`/cafes/${meetup.cafe.slug}`}>{meetup.locationLabel}</TextLink>
               ) : (
-                <Body>{meetup.locationLabel}</Body>
+                <Body>{translateKnown(meetup.locationLabel)}</Body>
               )}
               {meetup.description ? <Body>{meetup.description}</Body> : null}
               <Muted small>
@@ -102,6 +106,16 @@ export default function EventDetailPage() {
                 slug={meetup.slug}
                 title={meetup.title}
                 onChanged={reload}
+              />
+            ) : null}
+
+            {canPlanVenue ? (
+              <MidpointSection
+                key={`${meetup.id}-${meetup.viewerStatus}`}
+                meetupId={meetup.id}
+                provinceCode={meetup.provinceCode}
+                currentCafeId={meetup.cafe?.id ?? null}
+                onVenueChanged={reload}
               />
             ) : null}
 
