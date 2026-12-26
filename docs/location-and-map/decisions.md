@@ -25,3 +25,11 @@
 - **Chọn:** header chỉ còn "Bản đồ"; danh sách trên bản đồ lấy từ `GET /api/cafes` để có cả quán chưa ghim; admin thấy cảnh báo quán chưa ghim.
 - **Vì sao:** owner thấy hai trang trùng chức năng lọc. Gộp lại thì quán chưa ghim sẽ biến mất nếu danh sách chỉ dựa vào pin, nên danh sách phải đọc từ API quán.
 - **Còn thiếu so với trang cũ:** tìm theo tên quán, phường/xã, phòng riêng, bàn lớn (xem [tasks.md](tasks.md)).
+
+## Vị trí người chơi chỉ lưu gần đúng, API không trả vị trí của người khác
+
+- **Chọn:** khi tìm quán ở giữa cho kèo, server làm tròn toạ độ về 2 chữ số thập phân (khoảng 1 km) trước khi lưu. API chỉ trả quán, khoảng cách xa nhất, khoảng cách trung bình và khoảng cách của chính người xem, làm tròn 0,5 km.
+- **Vì sao:** nhóm chỉ có hai người thì từ khoảng cách trung bình tính ngược được khoảng cách của người kia tới từng quán. Làm tròn trước khi lưu giới hạn mức lộ ở một khu vực, không ra địa chỉ.
+- **Xoá dữ liệu:** vị trí gắn với kèo bị xoá khi kèo bị huỷ, khi người đó từ chối tham gia, và trong vòng một giờ sau khi kèo kết thúc (không có giờ kết thúc thì tính 12 giờ sau giờ bắt đầu). Khu vực trong hồ sơ do người dùng tự xoá.
+- **Khoảng cách:** tính theo đường chim bay. Thời gian đi thật cần dịch vụ chỉ đường riêng.
+- **Tìm khu vực:** dùng Nominatim khi người dùng bấm tìm, chuỗi tìm kiếm được gửi thẳng từ trình duyệt.

@@ -31,6 +31,14 @@ describe('buildCreatePayload', () => {
     expect(payload).not.toHaveProperty('addressLine');
   });
 
+  it('marks the venue as undecided without a stale address or ward', () => {
+    const fields = { ...baseFields, placeMode: 'undecided' as const, wardCode: 'w1' };
+    const payload = buildCreatePayload(fields);
+    expect(payload).toMatchObject({ addressLine: 'Chưa chốt quán', provinceCode: 'p1' });
+    expect(payload.wardCode).toBeUndefined();
+    expect(buildUpdatePayload(fields)).toMatchObject({ cafeId: null, wardCode: null });
+  });
+
   it('sends clubId only for club visibility', () => {
     const club = buildCreatePayload({ ...baseFields, visibility: 'club', clubId: 'club-1' });
     expect(club).toMatchObject({ visibility: 'club', clubId: 'club-1' });

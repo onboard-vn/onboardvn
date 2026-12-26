@@ -26,6 +26,7 @@ import { areFriends, canView, isBlocked } from '../../lib/visibility.js';
 import { isPubliclyVisibleCafe } from '../cafes/visibility.js';
 import * as clubRepo from '../clubs/repo.js';
 import { slugify } from '../games/slug.js';
+import { deleteMeetupOrigins, deleteMemberMidpointData } from '../midpoint/repo.js';
 import * as repo from './repo.js';
 import type { MeetupRow, RawPublicUser, Tx } from './repo.js';
 
@@ -123,7 +124,7 @@ async function requireClubAccess(
 
 type Relations = Map<string, { isFriend: boolean; blocked: boolean }>;
 
-function maskUser(
+export function maskUser(
   row: RawPublicUser | undefined,
   viewerId: string | null,
   relations: Relations,
@@ -149,7 +150,7 @@ function maskUser(
   };
 }
 
-async function batchRelationsFor(
+export async function batchRelationsFor(
   viewerId: string | null,
   users: (RawPublicUser | undefined)[],
 ): Promise<Relations> {
@@ -434,7 +435,10 @@ export async function updateMeetupService(
 
 export async function cancelMeetupService(meetupId: string, userId: string): Promise<void> {
   await requireOwnedMeetup(meetupId, userId);
-  await repo.updateMeetup(meetupId, { status: 'cancelled' });
+  await db.transaction(async (tx) => {
+    await repo.updateMeetup(meetupId, { status: 'cancelled' }, tx);
+    await deleteMeetupOrigins(meetupId, tx);
+  });
 }
 
 export async function adminCancelMeetupService(
@@ -445,6 +449,7 @@ export async function adminCancelMeetupService(
   if (!row) notFound();
   await db.transaction(async (tx) => {
     await repo.updateMeetup(meetupId, { status: 'cancelled' }, tx);
+    await deleteMeetupOrigins(meetupId, tx);
     await tx.insert(adminAuditLog).values({
       actorUserId,
       action: 'meetup.cancel',
@@ -653,6 +658,7 @@ export async function rsvpService(
         },
         tx,
       );
+      if (input.status === 'declined') await deleteMemberMidpointData(meetupId, userId, tx);
       if (wasGoing) await promoteWaitlistLoop(tx, meetupId, meetup.capacity);
       return;
     }

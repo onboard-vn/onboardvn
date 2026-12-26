@@ -5,6 +5,7 @@ export * from './clubs.js';
 export * from './common.js';
 export * from './errors.js';
 export * from './events.js';
+export * from './midpoint.js';
 export * from './games.js';
 export * from './health.js';
 export * from './locations.js';

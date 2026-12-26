@@ -1,5 +1,67 @@
 /** Authored shared-feature copy. Keys are exact normalized source strings. */
 const entries: Record<string, string> = {
+  'Vị trí phải nằm trong Việt Nam': 'The location must be in Vietnam.',
+  'Hãy tham gia Kèo để cùng chọn quán': 'Join the meetup to help choose the venue.',
+  'Kèo đã kết thúc hoặc bị hủy': 'The meetup has ended or was cancelled.',
+  'Chỉ người tạo Kèo mới nhập vị trí giúp người khác':
+    'Only the meetup creator can enter locations for others.',
+  'Người này chưa tham gia Kèo': 'This person has not joined the meetup.',
+  'Đã đạt giới hạn 30 khách nhập tay': 'The limit of 30 manually added guests has been reached.',
+  'Không tìm thấy vị trí này': 'This location was not found.',
+  'Quán không hợp lệ': 'Invalid venue.',
+  'Chưa chốt quán': 'Venue not decided yet',
+  'Chọn sau': 'Decide later',
+  'Hãy chọn tỉnh/thành': 'Choose a province/city.',
+  'Tạo kèo trước, rồi cả nhóm chọn vị trí để tìm quán ở giữa trong trang kèo.':
+    'Create the meetup first, then everyone picks a location on the meetup page to find a venue in the middle.',
+  'Tìm khu vực': 'Find an area',
+  'Phường, đường hoặc địa điểm gần đó': 'Ward, street or nearby place',
+  'Dùng vị trí hiện tại': 'Use current location',
+  'Không tìm thấy khu vực này': 'This area was not found.',
+  'Không lấy được vị trí. Hãy cho phép truy cập vị trí hoặc chọn trên bản đồ.':
+    'Could not get your location. Allow location access or choose on the map.',
+  'Đã chọn vị trí. Chỉ khu vực khoảng 1 km được lưu, không lưu địa chỉ chính xác.':
+    'Location chosen. Only an area of about 1 km is saved, not the exact address.',
+  'Chỉ khu vực khoảng 1 km được lưu, không lưu địa chỉ chính xác.':
+    'Only an area of about 1 km is saved, not the exact address.',
+  'Lưu vị trí': 'Save location',
+  'Khu vực của tôi': 'My area',
+  'Dùng để gợi ý quán ở giữa trong các kèo bạn tham gia. Người khác không thấy khu vực này.':
+    'Used to suggest venues in the middle for meetups you join. Other people cannot see this area.',
+  'Đã lưu khu vực.': 'Area saved.',
+  'Đổi khu vực': 'Change area',
+  'Chọn khu vực': 'Choose area',
+  'Xóa khu vực': 'Delete area',
+  'Không lưu được vị trí, thử lại sau': 'Could not save the location. Try again later.',
+  'Không xóa được vị trí, thử lại sau': 'Could not delete the location. Try again later.',
+  'Đang dùng vị trí bạn ghim cho kèo này.': 'Using the location you pinned for this meetup.',
+  'Đang dùng khu vực trong hồ sơ của bạn.': 'Using the area from your profile.',
+  'Đang dùng vị trí người tạo kèo nhập giúp.': 'Using the location the creator entered for you.',
+  'Chốt {name} làm địa điểm của kèo?': 'Set {name} as the meetup venue?',
+  'Không chốt được quán, thử lại sau': 'Could not set the venue. Try again later.',
+  'Tìm quán ở giữa': 'Find a venue in the middle',
+  'Vị trí của bạn không hiện cho người khác, họ chỉ thấy quán và khoảng cách chung. Vị trí ghim cho kèo được xóa sau khi kèo kết thúc.':
+    'Other people cannot see your location, only venues and overall distances. Locations pinned for a meetup are deleted after it ends.',
+  'Bạn chưa chọn vị trí.': 'You have not chosen a location.',
+  'Đổi vị trí cho kèo này': 'Change location for this meetup',
+  'Chọn vị trí của tôi': 'Choose my location',
+  'Xóa vị trí ghim': 'Delete pinned location',
+  '{located}/{total} người đã có vị trí': '{located}/{total} people have a location',
+  'Xóa vị trí đã nhập': 'Delete entered location',
+  'Nhập giúp': 'Enter for them',
+  'Tên khách': 'Guest name',
+  'Thêm khách chưa có tài khoản': 'Add a guest without an account',
+  'Cần ít nhất 2 người có vị trí để gợi ý quán.':
+    'At least 2 people need a location before venues can be suggested.',
+  'Chưa có quán nào được ghim trên bản đồ.': 'No venues are pinned on the map yet.',
+  'Xếp theo người phải đi xa nhất. Khoảng cách tính theo đường chim bay.':
+    'Sorted by the longest trip anyone has to make. Distances are straight lines.',
+  'Xa nhất {farthest} km · trung bình {average} km': 'Longest {farthest} km · average {average} km',
+  'bạn {distance} km': 'you {distance} km',
+  'Bình chọn ({count})': 'Vote ({count})',
+  'Đã chốt quán này': 'This venue is set',
+  'Chốt quán này': 'Set this venue',
+  'Không bình chọn được, thử lại sau': 'Could not vote. Try again later.',
   'Xóa ván đã nhập': 'Delete imported plays',
   'Chỉ xóa bản đã nhập vào OnBoardVN. Dữ liệu gốc không đổi.':
     'This only deletes the copy in OnBoardVN. The original data stays unchanged.',
