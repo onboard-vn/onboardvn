@@ -50,6 +50,7 @@ services:
       UPLOADS_DIR: ${UPLOADS_DIR:-/data/uploads}
       GAMEUPC_BASE_URL: ${GAMEUPC_BASE_URL:-}
       GAMEUPC_API_KEY: ${GAMEUPC_API_KEY:-}
+      BGG_API_TOKEN: ${BGG_API_TOKEN:-}
       SMTP_URL: ${SMTP_URL:?SMTP_URL is required}
       MAIL_FROM: ${MAIL_FROM:?MAIL_FROM is required}
       SHOW_EXTERNAL_METADATA: ${SHOW_EXTERNAL_METADATA:-false}

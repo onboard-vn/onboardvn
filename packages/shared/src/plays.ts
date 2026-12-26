@@ -128,7 +128,7 @@ export interface PlayDto {
   id: string;
   clubId: string | null;
   meetupTableId: string | null;
-  game: { id: string; slug: string; name: string };
+  game: { id: string; slug: string; name: string; bggId: number | null };
   template: {
     id: string;
     version: number;

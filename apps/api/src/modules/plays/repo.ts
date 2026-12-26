@@ -19,7 +19,7 @@ export const gameName = sql<string>`coalesce(${games.nameVi}, ${games.nameEn})`;
 
 export interface PlayBundle {
   play: PlayRow;
-  game: { id: string; slug: string; name: string };
+  game: { id: string; slug: string; name: string; bggId: number | null };
   template: TemplateRow | null;
   players: PlayPlayerRow[];
 }
@@ -36,6 +36,7 @@ export async function loadBundle(
       play: plays,
       gameId: games.id,
       gameSlug: games.slug,
+      gameBggId: games.bggId,
       gameName,
       template: scoreTemplates,
     })
@@ -52,7 +53,7 @@ export async function loadBundle(
     .orderBy(playPlayers.seat);
   return {
     play: row.play,
-    game: { id: row.gameId, slug: row.gameSlug, name: row.gameName },
+    game: { id: row.gameId, slug: row.gameSlug, name: row.gameName, bggId: row.gameBggId },
     template: row.template,
     players,
   };

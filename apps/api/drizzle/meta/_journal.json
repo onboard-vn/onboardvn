@@ -197,6 +197,13 @@
       "when": 1798256481807,
       "tag": "0027_game_rules_url",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798257116956,
+      "tag": "0028_play_imports",
+      "breakpoints": true
     }
   ]
 }

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../api/client';
 import { Badge, Button, Card, Chip, Heading, Hint } from '../ui/primitives';
 import { themeStyles, colors } from '../ui/theme';
+import { BgStatsButton } from './bg-stats-button';
 import { CritterKitchenInput } from './custom/critter-kitchen-input';
 import { FinishDialog } from './finish-dialog';
 import { isRoundsGame, needsOutcome, type Player, type Summary } from './model';
@@ -328,6 +329,7 @@ export function SharedScoreSheet({
                     onPress={() => setEditingFinal(true)}
                   />
                 ) : null}
+                {!editingFinal ? <BgStatsButton play={current} template={template} /> : null}
                 {!editingFinal && current.canManage && onStartNewPlay ? (
                   <Button label={scoreText('Bắt đầu ván mới')} onPress={onStartNewPlay} />
                 ) : null}

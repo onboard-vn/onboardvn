@@ -10,8 +10,10 @@ import {
   meetupTables,
   playPlayers,
   plays,
+  importedPlays,
   scoreTemplates,
 } from '../../db/schema/index.js';
+import { gameKey, mergeImportedPlays, normalizeName } from './merge-imported.js';
 import { gameName } from './repo.js';
 
 function groupBy<T, V>(rows: T[], keyOf: (row: T) => string, valueOf: (row: T) => V) {
@@ -24,7 +26,63 @@ function groupBy<T, V>(rows: T[], keyOf: (row: T) => string, valueOf: (row: T) =
   return groups;
 }
 
-async function loadPlayRecords(userId: string): Promise<PlayRecord[]> {
+async function loadCategories(gameIds: string[]) {
+  if (gameIds.length === 0) return new Map<string, { name: string; nameVi: string | null }[]>();
+  const rows = await db
+    .select({ gameId: gameCategories.gameId, name: categories.name, nameVi: categories.nameVi })
+    .from(gameCategories)
+    .innerJoin(categories, eq(categories.id, gameCategories.categoryId))
+    .where(
+      and(inArray(gameCategories.gameId, [...new Set(gameIds)]), ne(categories.kind, 'mechanic')),
+    );
+  return groupBy(
+    rows,
+    (row) => row.gameId,
+    ({ name, nameVi }) => ({ name, nameVi }),
+  );
+}
+
+async function loadImportedPlays(userId: string) {
+  const rows = await db
+    .select({
+      play: importedPlays,
+      gameId: games.id,
+      gameSlug: games.slug,
+      gameName,
+      playMinutes: games.playMinutes,
+    })
+    .from(importedPlays)
+    .leftJoin(games, eq(games.bggId, importedPlays.gameBggId))
+    .where(eq(importedPlays.userId, userId));
+  const gameTypes = await loadCategories(rows.flatMap((row) => row.gameId ?? []));
+
+  return rows.map(({ play, ...catalog }) => ({
+    source: play.source,
+    bggPlayId: play.bggPlayId,
+    quantity: play.quantity,
+    record: {
+      game: {
+        key: gameKey(play.gameBggId, play.gameName),
+        slug: catalog.gameSlug,
+        name: catalog.gameId ? catalog.gameName : play.gameName,
+        playMinutes: catalog.playMinutes,
+        releaseYear: play.releaseYear,
+        categories: gameTypes.get(catalog.gameId ?? '') ?? [],
+      },
+      startedAt: play.playedAt,
+      endedAt: play.durationMinutes
+        ? new Date(play.playedAt.getTime() + play.durationMinutes * 60_000)
+        : null,
+      opponents: play.players
+        .filter((player) => !player.isMe)
+        .map((player) => ({ key: `name:${normalizeName(player.name)}`, name: player.name })),
+      location: play.location ? normalizeName(play.location) : null,
+      won: play.players.some((player) => player.isMe && player.winner),
+    } satisfies PlayRecord,
+  }));
+}
+
+async function loadOwnPlays(userId: string): Promise<PlayRecord[]> {
   const rows = await db
     .select({
       id: plays.id,
@@ -34,6 +92,7 @@ async function loadPlayRecords(userId: string): Promise<PlayRecord[]> {
       computed: playPlayers.computed,
       gameId: games.id,
       gameSlug: games.slug,
+      gameBggId: games.bggId,
       gameName,
       playMinutes: games.playMinutes,
       releaseYear: sql<number | null>`(${scoreTemplates.definition}->>'year')::int`,
@@ -50,7 +109,7 @@ async function loadPlayRecords(userId: string): Promise<PlayRecord[]> {
     .where(and(eq(plays.status, 'final'), eq(identities.userId, userId)));
   if (rows.length === 0) return [];
 
-  const [opponentRows, categoryRows] = await Promise.all([
+  const [opponentRows, gameTypes] = await Promise.all([
     db
       .select({
         playId: playPlayers.playId,
@@ -68,35 +127,17 @@ async function loadPlayRecords(userId: string): Promise<PlayRecord[]> {
           sql`${identities.userId} is distinct from ${userId}`,
         ),
       ),
-    db
-      .select({
-        gameId: gameCategories.gameId,
-        name: categories.name,
-        nameVi: categories.nameVi,
-      })
-      .from(gameCategories)
-      .innerJoin(categories, eq(categories.id, gameCategories.categoryId))
-      .where(
-        and(
-          inArray(gameCategories.gameId, [...new Set(rows.map((row) => row.gameId))]),
-          ne(categories.kind, 'mechanic'),
-        ),
-      ),
+    loadCategories(rows.map((row) => row.gameId)),
   ]);
   const opponents = groupBy(
     opponentRows,
     (row) => row.playId,
     ({ key, name }) => ({ key, name }),
   );
-  const gameTypes = groupBy(
-    categoryRows,
-    (row) => row.gameId,
-    ({ name, nameVi }) => ({ name, nameVi }),
-  );
 
   return rows.map((row) => ({
     game: {
-      key: row.gameId,
+      key: gameKey(row.gameBggId, row.gameName),
       slug: row.gameSlug,
       name: row.gameName,
       playMinutes: row.playMinutes,
@@ -115,5 +156,6 @@ export async function getPlayStatsService(
   userId: string,
   year: number | null,
 ): Promise<PlayStatsDto> {
-  return computePlayStats(await loadPlayRecords(userId), year);
+  const [own, imported] = await Promise.all([loadOwnPlays(userId), loadImportedPlays(userId)]);
+  return computePlayStats(mergeImportedPlays(own, imported), year);
 }

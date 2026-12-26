@@ -39,6 +39,8 @@ import {
   playRoutes,
   tablePlayRoutes,
 } from './modules/plays/routes.js';
+import { createBggClientFromEnv, type BggPlaysSource } from './modules/play-imports/bgg-client.js';
+import { playImportRoutes } from './modules/play-imports/routes.js';
 import { suggestRoutes } from './modules/suggest/routes.js';
 import { wishlistRoutes } from './modules/wishlist/routes.js';
 import { userRoutes } from './modules/users/routes.js';
@@ -50,12 +52,14 @@ export interface AppDeps {
   auth: Pick<Auth, 'api' | 'handler'>;
   rateLimit?: boolean;
   barcodeProvider?: BarcodeProvider;
+  bgg?: BggPlaysSource;
 }
 
 export function createApp({
   auth,
   rateLimit = true,
   barcodeProvider = createBarcodeProviderFromEnv(),
+  bgg = createBggClientFromEnv(),
 }: AppDeps) {
   const api = new Hono<AppEnv>()
     .use(sessionMiddleware(auth))
@@ -66,6 +70,7 @@ export function createApp({
     .route('/suggest', suggestRoutes)
     .route('/me/events', meEventsRoutes)
     .route('/me', myPlayRoutes)
+    .route('/me/play-imports', playImportRoutes({ rateLimit, bgg }))
     .route('/events', eventRoutes({ rateLimit }))
     .route('/events-admin', adminEventRoutes)
     .route('/clubs', clubRoutes({ rateLimit }))

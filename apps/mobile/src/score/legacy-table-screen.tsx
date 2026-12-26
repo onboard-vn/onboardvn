@@ -14,6 +14,7 @@ import { Button, Card, Heading, Hint } from '../ui/primitives';
 import { themeStyles, colors } from '../ui/theme';
 import { useLoad } from '../ui/use-load';
 import { useAppPreferences } from '../ui/preferences';
+import { BgStatsButton } from './bg-stats-button';
 import { scoreFeedbackText, scoreLocale, scoreText, templateScoreText } from './localization';
 function FinalResult({ play, template }: { play: PlayDto; template: ScoreTemplate | null }) {
   const { language } = useAppPreferences();
@@ -172,6 +173,7 @@ function TablePlay({ bundle, reload }: { bundle: TableBundle; reload: () => void
             {play.editedAfterFinal ? (
               <Hint>{scoreText('Điểm đã được sửa sau khi chốt.')}</Hint>
             ) : null}
+            {template ? <BgStatsButton play={play} template={template} /> : null}
             {play.canManage && template ? (
               <Button
                 tone="ghost"
