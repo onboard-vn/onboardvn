@@ -1,6 +1,6 @@
 # Deploy (0đ, self-host)
 
-Chạy production trên máy Linux nhà (alias SSH `vps`, Ubuntu 24.04, Docker 29, Tailscale có sẵn). Images build trên GitHub Actions → GHCR; máy nhà chỉ `pull`, không build trên server.
+Chạy production trên máy Linux nhà, chính là ThinkPad `j2teamnnl-thinkpad` trên Tailscale (Docker 29). Tài liệu này gọi máy đó là VPS; trên chính máy đó không cần SSH, chạy lệnh thẳng trong `/home/j2teamnnl/Code/projects/onboardvn`. Images build trên GitHub Actions → GHCR; máy nhà chỉ `pull`, không build trên server.
 
 Site công khai (subdomain tạm thời): https://onboard.j2teamnnl.com — DNS `j2teamnnl.com` đã chuyển sang Cloudflare (2026-10-02, NS `isabel`/`jimmy.ns.cloudflare.com`; tên miền vẫn đăng ký và gia hạn ở Tino). Ingress qua Cloudflare Tunnel `onboard` chạy dạng container (xem "Cloudflare Tunnel" bên dưới). Tên miền riêng dự kiến: `onboardvn.com` (chưa mua).
 
@@ -112,11 +112,10 @@ Build không chạy trong Docker:
 pnpm --filter @onboard/shared build
 pnpm --filter @onboard/mobile export:web
 # Keep existing hashed assets and back up the currently served entry point.
-ssh vps 'cd ~/Code/projects/onboardvn && cp deploy/mobile-web/index.html deploy/mobile-web/index.html.previous'
-rsync -a --exclude='/index.html' apps/mobile/dist/ vps:Code/projects/onboardvn/deploy/mobile-web/
-scp apps/mobile/dist/index.html vps:Code/projects/onboardvn/deploy/mobile-web/index.html.next
-ssh vps 'cd ~/Code/projects/onboardvn
-mv deploy/mobile-web/index.html.next deploy/mobile-web/index.html'
+cp deploy/mobile-web/index.html deploy/mobile-web/index.html.previous
+rsync -a --exclude='/index.html' apps/mobile/dist/ deploy/mobile-web/
+cp apps/mobile/dist/index.html deploy/mobile-web/index.html.next
+mv deploy/mobile-web/index.html.next deploy/mobile-web/index.html
 ```
 
 The new assets arrive before the entry point switches, so open tabs can finish using old hashed assets. A static-file update does not need a Caddy restart. To roll back, atomically move `index.html.previous` back to `index.html`; the previous assets remain available.
@@ -215,7 +214,7 @@ Admin seed không có mật khẩu: đăng nhập bằng email OTP (đọc OTP t
 
 ## Public site hiện tại: Expo web trên VPS
 
-Kiểm chứng 2026-11-11: `vps:/home/j2teamnnl/Code/projects/onboardvn`, Compose project
+Kiểm chứng 2026-12-26: `/home/j2teamnnl/Code/projects/onboardvn` trên ThinkPad, Compose project
 `onboard`. Caddy phục vụ bản export Expo từ `deploy/mobile-web` (mount vào
 `/srv/mobile-web`); container Next.js không phải frontend công khai. Xem cấu hình
 [compose.vps.yml](../compose.vps.yml) và [Caddyfile](../deploy/Caddyfile).
@@ -225,7 +224,8 @@ build frontend bằng `pnpm --filter @onboard/mobile export:web` từ đúng com
 phát hành, với cấu hình `EXPO_PUBLIC_*` production. Đầu ra mặc định ở
 `apps/mobile/dist`. Dùng lệnh ở mục Website = app Expo để sao lưu index hiện tại,
 chép assets mới mà không xóa bản cũ, rồi thay `index.html` cuối cùng bằng rename
-nguyên tử. Không đổi thư mục bind mount mà chưa kiểm tra Caddy nhìn thấy nội dung
+nguyên tử. Trên máy này Caddy publish ở `127.0.0.1:8088` vì cổng 8080 do project khác dùng;
+Cloudflare Tunnel vẫn trỏ `caddy:8080` trong mạng Docker. Không đổi thư mục bind mount mà chưa kiểm tra Caddy nhìn thấy nội dung
 mới.
 
 Workflow [release.yml](../.github/workflows/release.yml) chỉ build/push image khi
