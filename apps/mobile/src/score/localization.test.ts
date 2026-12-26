@@ -193,7 +193,7 @@ describe('score localization completeness', () => {
       }
     }
 
-    expect(templateList).toHaveLength(33);
+    expect(templateList).toHaveLength(34);
     expect(checkedValues).toBeGreaterThan(400);
   });
 

@@ -63,6 +63,11 @@ describe('club game server results', () => {
     expect(r.byIdentity.get('b')).toMatchObject({ total: 4, isWinner: true });
     expect(r.byIdentity.get('d')).toMatchObject({ isWinner: false });
   });
+  it('ranks Got Five! only by who won', () => {
+    const r = run('got-five', [player('a', {}), player('b', { won: 1 })]);
+    expect(r.byIdentity.get('a')).toMatchObject({ total: 0, rank: null, isWinner: false });
+    expect(r.byIdentity.get('b')).toMatchObject({ total: 0, rank: null, isWinner: true });
+  });
   it('keeps an ongoing Vantage session incomplete', () => {
     const r = computePlay(load('vantage'), [player('a', { missionCompleted: 1 })], null);
     expect(r.ok).toBe(false);

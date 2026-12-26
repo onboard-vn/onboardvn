@@ -57,6 +57,7 @@ function toDetailDto(
     descriptionLicense: row.descriptionLicense,
     ...(includePermissionRef ? { descriptionPermissionRef: row.descriptionPermissionRef } : {}),
     videoUrls: row.videoUrls,
+    rulesUrl: row.rulesUrl,
     imageCredit: row.imageCredit,
     bggUrl: row.bggId ? `https://boardgamegeek.com/boardgame/${row.bggId}` : null,
     barcodes: row.barcodes.map((b): GameBarcodeDto => ({
@@ -196,6 +197,7 @@ export async function createGameService(
       descriptionPermissionRef: input.descriptionPermissionRef,
       descriptionLicense: license,
       videoUrls: input.videoUrls ?? [],
+      rulesUrl: input.rulesUrl,
       imageCredit: input.imageCredit,
       createdBy: userId,
     },
@@ -266,6 +268,7 @@ export async function updateGameService(
         descriptionLicense: input.descriptionLicense,
       }),
       ...(input.videoUrls !== undefined && { videoUrls: input.videoUrls }),
+      ...(input.rulesUrl !== undefined && { rulesUrl: input.rulesUrl }),
       ...(input.imageCredit !== undefined && { imageCredit: input.imageCredit }),
     },
     input.categoryIds,

@@ -73,7 +73,7 @@
     "slug": "abomination-the-heir-of-frankenstein-2019",
     "name": "Abomination: The Heir of Frankenstein",
     "year": 2019,
-    "players": [1, 4],
+    "players": [2, 4],
     "mode": "competitive"
   },
   {
@@ -662,7 +662,7 @@
     "slug": "concordia-venus",
     "name": "Concordia Venus",
     "year": 2018,
-    "players": [2, 6],
+    "players": [2, 5],
     "mode": "competitive"
   },
   {
@@ -740,7 +740,7 @@
     "slug": "critter-kitchen",
     "name": "Critter Kitchen",
     "year": 2025,
-    "players": [1, 4],
+    "players": [2, 7],
     "mode": "competitive"
   },
   {
@@ -1005,7 +1005,7 @@
     "slug": "dune-imperium-uprising-2023",
     "name": "Dune: Imperium - Uprising",
     "year": 2023,
-    "players": [1, 6],
+    "players": [3, 4],
     "mode": "competitive"
   },
   {
@@ -1346,6 +1346,13 @@
   },
   { "slug": "goa", "name": "Goa", "year": 2004, "players": [2, 4], "mode": "competitive" },
   {
+    "slug": "got-five",
+    "name": "Got Five!",
+    "year": 2026,
+    "players": [2, 4],
+    "mode": "competitive"
+  },
+  {
     "slug": "grand-austria-hotel-deluxe",
     "name": "Grand Austria Hotel Deluxe",
     "year": 2015,
@@ -1354,7 +1361,7 @@
   },
   {
     "slug": "great-western-trail",
-    "name": "Great Western Trail",
+    "name": "Great Western Trail (Second Edition)",
     "year": 2021,
     "players": [2, 4],
     "mode": "competitive"
@@ -3390,7 +3397,7 @@
     "slug": "zoo-tycoon",
     "name": "Zoo Tycoon",
     "year": 2022,
-    "players": [1, 4],
+    "players": [2, 4],
     "mode": "competitive"
   },
   {

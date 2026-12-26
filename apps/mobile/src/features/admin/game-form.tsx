@@ -214,6 +214,12 @@ export function GameForm({
         onChangeText={(videoUrls) => patch({ videoUrls })}
       />
       <Field
+        label={t('Link luật chơi')}
+        value={v.rulesUrl}
+        placeholder="https://boardgamewikia.com/vi/..."
+        onChangeText={(rulesUrl) => patch({ rulesUrl })}
+      />
+      <Field
         label={t('Nguồn ảnh bìa')}
         value={v.imageCredit}
         onChangeText={(imageCredit) => patch({ imageCredit })}

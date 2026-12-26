@@ -32,6 +32,10 @@ const videoUrlSchema = z
   .max(500)
   .regex(VIDEO_URL_PATTERN, 'Chỉ chấp nhận link YouTube hoặc Facebook');
 
+const rulesUrlSchema = z
+  .url({ protocol: /^https$/, message: 'Link luật phải bắt đầu bằng https://' })
+  .max(500);
+
 const gameBaseFields = {
   nameVi: z.string().trim().min(1).max(200).optional(),
   nameEn: z.string().trim().min(1).max(200),
@@ -48,6 +52,7 @@ const gameBaseFields = {
   descriptionPermissionRef: z.string().trim().min(1).max(500).optional(),
   descriptionLicense: descriptionLicenseEnum.optional(),
   videoUrls: z.array(videoUrlSchema).max(5).optional(),
+  rulesUrl: rulesUrlSchema.optional(),
   /** Not persisted; consumed by the service to gate the CC BY-SA acceptance invariant. */
   acceptLicense: z.boolean().optional(),
   imageCredit: z.string().trim().max(300).optional(),
@@ -82,6 +87,7 @@ const nullableGameUpdateFields = {
   descriptionVi: gameBaseFields.descriptionVi.nullable(),
   descriptionRightsHolder: gameBaseFields.descriptionRightsHolder.nullable(),
   descriptionPermissionRef: gameBaseFields.descriptionPermissionRef.nullable(),
+  rulesUrl: gameBaseFields.rulesUrl.nullable(),
   imageCredit: gameBaseFields.imageCredit.nullable(),
 };
 
@@ -176,6 +182,7 @@ export interface GameDetailDto extends GameSummaryDto {
   /** Maintainer-only; the public route omits this field entirely. */
   descriptionPermissionRef?: string | null;
   videoUrls: string[];
+  rulesUrl: string | null;
   imageCredit: string | null;
   bggUrl: string | null;
   barcodes: GameBarcodeDto[];

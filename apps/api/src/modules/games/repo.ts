@@ -215,6 +215,7 @@ function buildRevisionSnapshot(row: typeof games.$inferSelect, categoryIds: stri
     descriptionPermissionRef: row.descriptionPermissionRef,
     descriptionLicense: row.descriptionLicense,
     videoUrls: row.videoUrls,
+    rulesUrl: row.rulesUrl,
     imageKey: row.imageKey,
     imageCredit: row.imageCredit,
     categoryIds,

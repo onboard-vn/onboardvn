@@ -45,6 +45,7 @@ export const gameDetailDtoSchema = gameSummaryDtoSchema.extend({
   descriptionRightsHolder: z.string().nullable(),
   descriptionLicense: z.enum(['CC-BY-SA-4.0', 'permission-only']),
   videoUrls: z.array(z.string()),
+  rulesUrl: z.string().nullable(),
   imageCredit: z.string().nullable(),
   bggUrl: z.string().nullable(),
   barcodes: z.array(gameBarcodeDtoSchema),

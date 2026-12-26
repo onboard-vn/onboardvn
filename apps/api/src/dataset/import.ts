@@ -71,6 +71,7 @@ interface RawRow {
   bggId?: string;
   categories?: string;
   videoUrls?: string;
+  rulesUrl?: string;
 }
 
 interface PlanItem {
@@ -108,6 +109,7 @@ export async function importGamesCsv(
       isVietnamese: parseBoolean(raw.isVietnamese),
       bggId: parseNumber(raw.bggId),
       videoUrls: videoUrlsRaw !== undefined ? parseList(videoUrlsRaw) : undefined,
+      rulesUrl: blankToUndefined(raw.rulesUrl),
     });
 
     if (!parsed.success) {
@@ -176,6 +178,7 @@ export async function importGamesCsv(
               ...(v.isVietnamese !== undefined && { isVietnamese: v.isVietnamese }),
               ...(v.bggId !== undefined && { bggId: v.bggId }),
               ...(v.videoUrls !== undefined && { videoUrls: v.videoUrls }),
+              ...(v.rulesUrl !== undefined && { rulesUrl: v.rulesUrl }),
             },
             item.categoryIds,
             { editorId: SYSTEM_EDITOR_ID, licenseAcceptedAt: undefined },
@@ -203,6 +206,7 @@ export async function importGamesCsv(
             isVietnamese: item.values.isVietnamese ?? false,
             bggId: item.values.bggId,
             videoUrls: item.values.videoUrls ?? [],
+            rulesUrl: item.values.rulesUrl,
           },
           item.categoryIds,
           { editorId: SYSTEM_EDITOR_ID, licenseAcceptedAt: undefined },

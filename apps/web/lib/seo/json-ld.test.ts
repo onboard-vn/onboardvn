@@ -21,6 +21,7 @@ const baseGame: GameDetailDto = {
   descriptionRightsHolder: null,
   descriptionLicense: 'CC-BY-SA-4.0',
   videoUrls: [],
+  rulesUrl: null,
   imageCredit: null,
   bggUrl: 'https://boardgamegeek.com/boardgame/1234',
   barcodes: [],

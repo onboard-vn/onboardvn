@@ -10,7 +10,7 @@ Hiện có prototype bảng điểm: route `/score/[slug]` cho `acquire-1963` v�
 
 Từ phần Tính điểm hoặc Công cụ chơi trên trang chủ và bộ lọc tương ứng trong danh mục, bấm game sẽ mở thẳng bảng điểm hoặc công cụ. Danh mục thông thường vẫn mở trang chi tiết game.
 
-`/games` tìm game trong thư viện CLB (551 game, gõ không dấu) từ `src/games/game-index.json` — sinh lại bằng `pnpm --filter @onboard/mobile games:index` khi template đổi. Công cụ riêng của từng game khai báo trong `src/games/modules.ts`; hiện có The Gang → Rút nhiệm vụ (`src/games/the-gang/`, engine thuần + test, dữ liệu runtime VI/EN). Màn hình rút nhiệm vụ dẫn tới nguồn luật và thẻ tại `/credits`; tài liệu và công cụ in nằm ngoài repo.
+`/games` tìm game trong thư viện CLB (552 game, gõ không dấu) từ `src/games/game-index.json` — sinh lại bằng `pnpm --filter @onboard/mobile games:index` khi template đổi. Công cụ riêng của từng game khai báo trong `src/games/modules.ts`; hiện có The Gang → Rút nhiệm vụ (`src/games/the-gang/`, engine thuần + test, dữ liệu runtime VI/EN). Màn hình rút nhiệm vụ dẫn tới nguồn luật và thẻ tại `/credits`; tài liệu và công cụ in nằm ngoài repo.
 
 Web dev mở tại `http://localhost:8081/`. Đường dẫn triển khai do [tài liệu deployment](../../docs/deployment.md) quản lý.
 

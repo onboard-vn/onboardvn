@@ -9,7 +9,7 @@ const FILES: Record<string, string> = {
   LICENSE: 'CC BY-SA 4.0',
   'facts/LICENSE-CC0.txt': 'CC0 1.0',
   'facts/games.csv':
-    'slug,nameVi,nameEn,minPlayers,maxPlayers,playMinutes,weight,minAge,isVietnamese,bggId,categories,videoUrls\nma-soi,Ma Sói,Werewolf,4,18,15,1.5,8,true,,,',
+    'slug,nameVi,nameEn,minPlayers,maxPlayers,playMinutes,weight,minAge,isVietnamese,bggId,categories,videoUrls,rulesUrl\nma-soi,Ma Sói,Werewolf,4,18,15,1.5,8,true,,,,',
   'facts/categories.csv': 'name,nameVi,kind,bggId\n',
   'facts/barcodes.csv': 'code,gameSlug,edition,source\n',
   'admin-units/LICENSE-MIT.txt': 'MIT License',

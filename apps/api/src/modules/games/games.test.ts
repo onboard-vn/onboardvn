@@ -199,6 +199,28 @@ describe('games catalog', () => {
     expect(res.status).toBe(422);
   });
 
+  it('stores an https rules link, clears it with null, and rejects other schemes', async () => {
+    const { json: game } = await createGame({
+      nameEn: `Rules Link ${Date.now()}`,
+      acceptLicense: true,
+      rulesUrl: 'https://boardgamewikia.com/vi/brass-birmingham',
+    });
+    const patch = (rulesUrl: string | null) =>
+      maintainerApp.request(`/api/games/${game.id}`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ rulesUrl }),
+      });
+    const read = async () =>
+      ((await (await publicApp.request(`/api/games/${game.slug}`)).json()) as { rulesUrl: unknown })
+        .rulesUrl;
+
+    expect(await read()).toBe('https://boardgamewikia.com/vi/brass-birmingham');
+    expect((await patch('javascript:alert(1)')).status).toBe(422);
+    expect((await patch(null)).status).toBe(200);
+    expect(await read()).toBeNull();
+  });
+
   it('writes a game_revisions row on create and on update, and hides permissionRef publicly', async () => {
     const { json: game } = await createGame({
       nameEn: `Revisions Test ${Date.now()}`,

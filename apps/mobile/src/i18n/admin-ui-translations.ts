@@ -292,6 +292,7 @@ export const adminUiTranslations: Record<string, { vi: string; en: string }> = {
     vi: 'Video (mỗi link một dòng, YouTube/Facebook)',
     en: 'Videos (one link per line, YouTube/Facebook)',
   },
+  'Link luật chơi': { vi: 'Link luật chơi', en: 'Rules link' },
   'Nguồn ảnh bìa': { vi: 'Nguồn ảnh bìa', en: 'Cover image credit' },
   'Tạo game': { vi: 'Tạo game', en: 'Create game' },
   'Nhập tên tiếng Anh': { vi: 'Nhập tên tiếng Anh', en: 'Enter the English name' },

@@ -22,6 +22,7 @@ export interface GameFormValues {
   license: DescriptionLicense;
   acceptLicense: boolean;
   videoUrls: string;
+  rulesUrl: string;
   imageCredit: string;
 }
 
@@ -48,6 +49,7 @@ export const gameValuesFrom = (
   license: initial?.descriptionLicense ?? 'permission-only',
   acceptLicense: false,
   videoUrls: initial?.videoUrls.join('\n') ?? '',
+  rulesUrl: initial?.rulesUrl ?? '',
   imageCredit: initial?.imageCredit ?? '',
 });
 
@@ -90,6 +92,7 @@ export function buildGameBody(v: GameFormValues, editing: boolean) {
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean),
+    rulesUrl: str(v.rulesUrl),
     acceptLicense: v.acceptLicense,
     imageCredit: str(v.imageCredit),
     categoryIds: v.categoryIds,

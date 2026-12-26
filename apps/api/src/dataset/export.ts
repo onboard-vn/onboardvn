@@ -94,6 +94,7 @@ async function exportGameFacts(outDir: string): Promise<void> {
       bggId: row.bggId,
       categories: row.categories.map((gc) => gc.category.name).sort(),
       videoUrls: [...row.videoUrls].sort(),
+      rulesUrl: row.rulesUrl,
     }))
     .sort((a, b) => a.slug.localeCompare(b.slug));
 

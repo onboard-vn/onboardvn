@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { api } from '../../../api/client';
 import { apiView, localView, type GameView } from '../../../features/games/filters';
+import { RulesButton } from '../../../features/games/rules-link';
 import { mediaUrl } from '../../../features/media';
 import { useFetch } from '../../../features/use-fetch';
 import { WishlistButton } from '../../../features/wishlist/wishlist-button';
@@ -198,6 +199,7 @@ export default function GameDetail() {
           </Card>
         )}
 
+        <RulesButton url={detail.data?.rulesUrl} />
         {view.description ? <Description description={view.description} /> : null}
         {view.bggUrl ? (
           <Button
