@@ -121,6 +121,7 @@ function TablePlay({ bundle, reload }: { bundle: TableBundle; reload: () => void
   const { user } = useSession();
   const { table, play, template, templateId } = bundle;
   const [starting, setStarting] = useState(false);
+  const [editingFinal, setEditingFinal] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const playsApi = useMemo(
@@ -133,6 +134,7 @@ function TablePlay({ bundle, reload }: { bundle: TableBundle; reload: () => void
             myUserId: user.id,
             clubId: table.clubId,
             tableId: table.id,
+            editFinal: play.status === 'final',
           })
         : null,
     [play, template, templateId, user, table.clubId, table.id],
@@ -160,13 +162,23 @@ function TablePlay({ bundle, reload }: { bundle: TableBundle; reload: () => void
 
   const title = <Stack.Screen options={{ title: table.game?.name ?? scoreText('Bảng điểm') }} />;
 
-  if (play?.status === 'final') {
+  if (play?.status === 'final' && !(editingFinal && playsApi && template)) {
     return (
       <>
         {title}
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.column}>
             <FinalResult play={play} template={template} />
+            {play.editedAfterFinal ? (
+              <Hint>{scoreText('Điểm đã được sửa sau khi chốt.')}</Hint>
+            ) : null}
+            {play.canManage && template ? (
+              <Button
+                tone="ghost"
+                label={scoreText('Sửa điểm')}
+                onPress={() => setEditingFinal(true)}
+              />
+            ) : null}
             {guests.length ? (
               <Card>
                 <Heading>{scoreText('Khách ở bàn')}</Heading>
@@ -217,7 +229,7 @@ function TablePlay({ bundle, reload }: { bundle: TableBundle; reload: () => void
     <>
       {title}
       <ScoreSheet
-        key={play.id}
+        key={`${play.id}:${play.status}`}
         template={template}
         players={playersOf(play)}
         playId={play.id}
@@ -225,7 +237,15 @@ function TablePlay({ bundle, reload }: { bundle: TableBundle; reload: () => void
         api={playsApi}
         actorId={myIdentity}
         restoredFromDraft={false}
-        onExit={() => router.back()}
+        editingFinal={play.status === 'final'}
+        onExit={
+          play.status === 'final'
+            ? () => {
+                setEditingFinal(false);
+                reload();
+              }
+            : () => router.back()
+        }
       />
     </>
   );

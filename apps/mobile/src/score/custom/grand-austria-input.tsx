@@ -4,6 +4,7 @@ import { NumberField } from '../../ui/number-field';
 import { Card, Chip, Heading, Hint } from '../../ui/primitives';
 import { getActiveTheme, themeStyles, colors } from '../../ui/theme';
 import { useAppPreferences } from '../../ui/preferences';
+import { shownPlayers } from '../score-grid';
 import type { SheetApi } from '../use-sheet';
 import { scorePlayerName, scoreText } from '../localization';
 
@@ -32,7 +33,7 @@ export function GrandAustriaInput({ sheet }: { sheet: SheetApi }) {
 
   return (
     <>
-      {sheet.state.players.map((p) => {
+      {shownPlayers(sheet).map((p) => {
         const row = sheet.summary.rows.find((r) => r.id === p.id);
         return (
           <Flash key={p.id} sheet={sheet} id={p.id}>

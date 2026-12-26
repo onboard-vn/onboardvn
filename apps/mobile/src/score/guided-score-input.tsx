@@ -6,8 +6,9 @@ import { CategoryControl } from './generic-categories';
 import { TEAM_ID } from '../api/plays-types';
 import { categoryApplies, visibleCategories } from './model';
 import type { GameGuide, GuideField, GuideGroup } from './guides/types';
+import { shownPlayers } from './score-grid';
 import type { SheetApi } from './use-sheet';
-import { scorePlayerName, scoreText, templateScoreText } from './localization';
+import { scorePlayerName, scoreText, templateDataText, templateScoreText } from './localization';
 import { useAppPreferences } from '../ui/preferences';
 export function guideMatches(sheet: SheetApi, guide: GameGuide): boolean {
   return (
@@ -21,7 +22,7 @@ function Field({ sheet, field, cat }: { sheet: SheetApi; field: GuideField; cat:
   const shared = cat.scope === 'team';
   const participants = shared
     ? [{ id: '__shared', name: scoreText('Cả bàn') }]
-    : sheet.state.players;
+    : shownPlayers(sheet);
   return (
     <View style={{ gap: 10 }}>
       <Text style={{ fontWeight: '600', fontSize: 16 }}>
@@ -30,7 +31,9 @@ function Field({ sheet, field, cat }: { sheet: SheetApi; field: GuideField; cat:
           ? scoreText(field.label)
           : templateScoreText(cat.labelVi ?? cat.label, cat.label, language)}
       </Text>
-      {field.hint || cat.hint ? <Hint>{scoreText(field.hint ?? cat.hint ?? '')}</Hint> : null}
+      {field.hint || cat.hint ? (
+        <Hint>{templateDataText(field.hint ?? cat.hint ?? '')}</Hint>
+      ) : null}
       {field.manualPoints ? (
         <Hint>{scoreText('Nhập VP đã tính theo thẻ/luật, không nhập số lượng.')}</Hint>
       ) : null}
@@ -83,7 +86,7 @@ function Field({ sheet, field, cat }: { sheet: SheetApi; field: GuideField; cat:
                 };
                 return (
                   <View key={key} style={{ gap: 4 }}>
-                    <Text>{scoreText(field.inputs?.[key] ?? key)}</Text>
+                    <Text>{templateDataText(field.inputs?.[key] ?? key)}</Text>
                     {field.inputChoices?.[key] ? (
                       choices(record[key] ?? 0, field.inputChoices[key], update)
                     ) : (
@@ -115,6 +118,21 @@ function Field({ sheet, field, cat }: { sheet: SheetApi; field: GuideField; cat:
       })}
     </View>
   );
+}
+
+export function GuidedCategory({
+  sheet,
+  guide,
+  category,
+}: {
+  sheet: SheetApi;
+  guide: GameGuide;
+  category: ScoreCategory;
+}) {
+  const field = guide.groups
+    .flatMap((group) => group.fields)
+    .find((candidate) => candidate.key === category.key) ?? { key: category.key };
+  return <Field sheet={sheet} field={field} cat={category} />;
 }
 
 export function GuidedScoreInput({ sheet, guide }: { sheet: SheetApi; guide: GameGuide }) {

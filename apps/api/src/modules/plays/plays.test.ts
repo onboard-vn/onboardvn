@@ -692,6 +692,41 @@ describe('finalize and history', () => {
     expect(none.items.map((i) => i.id)).not.toContain(id);
   });
 
+  it('lets only the table host correct a finished table play, and only on request', async () => {
+    const { id, json } = await createFromTable('host');
+    const [first, second] = json.players.map((player) => player.identity.id);
+    await patchValues('host', id, [op(first!, 'coins', 6)]);
+    expect((await send(as('host'), 'POST', `/api/plays/${id}/finalize`)).status).toBe(200);
+
+    const ops = [op(second!, 'coins', 60)];
+    const values = (who: Who, body: object) =>
+      send(as(who), 'PATCH', `/api/plays/${id}/values`, body);
+    expect((await values('host', { ops })).status).toBe(409);
+    expect((await values('seated', { ops, editFinal: true })).status).toBe(403);
+
+    const edited = await values('host', { ops, editFinal: true });
+    expect(edited.status).toBe(200);
+    const { play } = (await edited.json()) as { play: PlayJson };
+    expect(play).toMatchObject({ status: 'final', editedAfterFinal: true });
+    expect(play.players.find((p) => p.identity.id === second)!.computed).toMatchObject({
+      rank: 1,
+      isWinner: true,
+    });
+    const logged = await db
+      .select({ newValue: playEvents.newValue, actor: playEvents.actorUserId })
+      .from(playEvents)
+      .where(and(eq(playEvents.playId, id), eq(playEvents.clientOpId, ops[0]!.opId)));
+    expect(logged).toEqual([{ newValue: 60, actor: w.users.host.id }]);
+
+    const patch = (body: object) =>
+      send(as('host'), 'PATCH', `/api/plays/${id}`, { ...body, editFinal: true });
+    expect((await patch({ removePlayers: [first] })).status).toBe(409);
+    expect((await patch({ scoreTemplateId: null })).status).toBe(409);
+    expect((await patch({ players: [{ identityId: first, isWinnerOverride: true }] })).status).toBe(
+      200,
+    );
+  });
+
   it('preserves post-final edits for non-table plays', async () => {
     const created = await send(as('host'), 'POST', '/api/plays', {
       id: uuid(),

@@ -33,6 +33,8 @@ export interface SheetApi {
   summary: Summary;
   presence: Record<string, boolean>;
   canManage: boolean;
+  /** When set, inputs render only this player's cells. */
+  focusId?: string | null;
   canEditIdentity: (identityId: string) => boolean;
   isFlashed: (identityId: string, categoryKey?: string, roundIndex?: number) => boolean;
   setMode: (m: SheetMode) => void;

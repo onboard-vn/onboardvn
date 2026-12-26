@@ -5,6 +5,7 @@ import { colors, themeStyles } from '../../ui/theme';
 import { Flash, PresenceLabel } from '../cell-flash';
 import { GenericCategories } from '../generic-categories';
 import { scorePlayerName } from '../localization';
+import { shownPlayers } from '../score-grid';
 import type { SheetApi } from '../use-sheet';
 import {
   APPLEJACK_COLORS,
@@ -35,7 +36,7 @@ export function ApplejackInput({ sheet }: { sheet: SheetApi }) {
           )}
         </Hint>
       </Card>
-      {sheet.state.players.map((player) => {
+      {shownPlayers(sheet).map((player) => {
         const values = sheet.state.values[player.id] ?? {};
         const computed =
           sheet.summary.result?.players.find(({ id }) => id === player.id)?.categories ?? {};

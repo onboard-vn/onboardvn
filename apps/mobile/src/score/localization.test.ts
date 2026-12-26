@@ -12,6 +12,7 @@ import {
   scorePlayerName,
   scoreText,
   scoreTieNote,
+  templateDataText,
   templateScoreText,
 } from './localization';
 import { templateList } from './templates';
@@ -211,5 +212,18 @@ describe('score localization completeness', () => {
         expect(scoreText(source), `${language}: ${source}`).not.toBe('');
       }
     }
+  });
+});
+
+describe('template data text', () => {
+  it.each(languages)('never throws for copy that has no catalog entry (%s)', (language) => {
+    setActiveLanguage(language);
+    const unseen = 'Sum of point values on face-up bird cards on your mat.';
+    expect(templateDataText(unseen)).toBe(unseen);
+    expect(templateScoreText('Unlisted label', 'Unlisted label', language)).toBe('Unlisted label');
+  });
+  it('still translates catalogued copy', () => {
+    setActiveLanguage('en');
+    expect(templateDataText('Đã chốt kết quả')).toBe('Results finalized');
   });
 });

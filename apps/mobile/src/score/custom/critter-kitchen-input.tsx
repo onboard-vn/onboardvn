@@ -477,8 +477,7 @@ export function CritterKitchenInput({
         </Hint>
         {play.players.map((row) => {
           const meal = readMeal(sheet.state.values[row.identity.id]?.meal);
-          const canEdit =
-            sheet.canEditIdentity(row.identity.id) && play.status === 'draft' && hasSavedSetup;
+          const canEdit = sheet.canEditIdentity(row.identity.id) && hasSavedSetup;
           const previousStars = meal[CRITTER_KITCHEN_SCALAR_KEYS.previousStars];
           return (
             <View key={row.identity.id} style={styles.playerBlock}>
@@ -504,8 +503,7 @@ export function CritterKitchenInput({
 
       {play.players.map((row) => {
         const meal = readMeal(sheet.state.values[row.identity.id]?.meal);
-        const canEdit =
-          sheet.canEditIdentity(row.identity.id) && play.status === 'draft' && hasSavedSetup;
+        const canEdit = sheet.canEditIdentity(row.identity.id) && hasSavedSetup;
         const missing = [
           CRITTER_KITCHEN_SCALAR_KEYS.previousStars,
           CRITTER_KITCHEN_SCALAR_KEYS.priorityPosition,
