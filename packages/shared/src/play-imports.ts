@@ -48,7 +48,6 @@ export interface PlayImportStatusDto {
 }
 
 const refId = z.number().int();
-const optionalText = z.string().nullish();
 const bgStatsFileSchema = z.object({
   userInfo: z.object({ meRefId: refId.nullish() }).nullish(),
   games: z.array(
@@ -85,7 +84,7 @@ const bgStatsFileSchema = z.object({
 
 const positive = (value: number | null | undefined) =>
   value && value > 0 ? Math.round(value) : null;
-const textOrNull = (value: z.infer<typeof optionalText>) => value?.trim() || null;
+const textOrNull = (value: string | null | undefined) => value?.trim() || null;
 
 /** BG Stats writes local device time without an offset, so it is read as Vietnam time. */
 function bgStatsDate(value: string): string | null {
