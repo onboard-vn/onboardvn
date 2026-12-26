@@ -6,6 +6,7 @@ import {
   playGetQuerySchema,
   playPatchSchema,
   playPresenceSchema,
+  playStatsQuerySchema,
   playValuesPatchSchema,
   tableIdParamSchema,
 } from '@onboard/shared';
@@ -17,6 +18,7 @@ import { userRateLimit } from '../../lib/user-rate-limit.js';
 import { zValidator } from '../../lib/validator.js';
 import type { AppEnv } from '../../types.js';
 import * as service from './service.js';
+import { getPlayStatsService } from './stats.js';
 
 const HEARTBEAT_MS = 25_000;
 const HOUR_MS = 60 * 60 * 1000;
@@ -162,16 +164,16 @@ export const tablePlayRoutes = new Hono<AppEnv>()
       ),
   );
 
-export const myPlayRoutes = new Hono<AppEnv>().get(
-  '/plays',
-  requireUser,
-  zValidator('query', myPlaysQuerySchema),
-  async (c) => {
+export const myPlayRoutes = new Hono<AppEnv>()
+  .get('/plays', requireUser, zValidator('query', myPlaysQuerySchema), async (c) => {
     noStore(c);
     const { cursor, limit } = c.req.valid('query');
     return c.json(await service.listMyPlaysService(c.var.user.id, cursor, limit));
-  },
-);
+  })
+  .get('/play-stats', requireUser, zValidator('query', playStatsQuerySchema), async (c) => {
+    noStore(c);
+    return c.json(await getPlayStatsService(c.var.user.id, c.req.valid('query').year ?? null));
+  });
 
 export const gameScoreTemplateRoutes = new Hono<AppEnv>().get(
   '/:gameId/score-template',

@@ -31,6 +31,9 @@ function AccountContent() {
           <Link href="/events/mine" style={styles.link}>
             {t('Kèo của tôi')}
           </Link>
+          <Link href="/stats" style={styles.link}>
+            {t('Thống kê chơi')}
+          </Link>
           {u.username ? (
             <Link href={`/u/${u.username}`} style={styles.link}>
               {t('Xem hồ sơ công khai')}

@@ -745,6 +745,25 @@ describe('finalize and history', () => {
     });
   });
 
+  it('summarizes only finished plays the user took part in', async () => {
+    type Stats = { plays: number; players: number; locations: number; years: number[] };
+    const stats = async (who: Who, query = '') =>
+      (await (await send(as(who), 'GET', `/api/me/play-stats${query}`)).json()) as Stats;
+    const before = await stats('seated');
+    const { id, json } = await createFromTable('host');
+    expect((await stats('seated')).plays).toBe(before.plays);
+
+    await patchValues('host', id, [op(json.players[0]!.identity.id, 'coins', 6)]);
+    expect((await send(as('host'), 'POST', `/api/plays/${id}/finalize`)).status).toBe(200);
+    const after = await stats('seated');
+    expect(after).toMatchObject({ plays: before.plays + 1, locations: 1 });
+    expect(after.players).toBeGreaterThanOrEqual(1);
+    expect((await stats('seated', '?year=1999')).plays).toBe(0);
+    expect((await stats('outsider')).plays).toBe(0);
+    expect((await send(as('seated'), 'GET', '/api/me/play-stats?year=abc')).status).toBe(422);
+    expect((await send(w.appFor(null), 'GET', '/api/me/play-stats')).status).toBe(401);
+  });
+
   it('paginates history by cursor', async () => {
     const page1 = (await (await send(as('host'), 'GET', '/api/me/plays?limit=2')).json()) as {
       items: { id: string }[];
