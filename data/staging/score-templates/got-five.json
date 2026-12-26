@@ -1,0 +1,55 @@
+{
+  "slug": "got-five",
+  "name": "Got Five!",
+  "year": 2026,
+  "bggId": null,
+  "templateVersion": 3,
+  "variant": "base",
+  "playerCount": {
+    "min": 2,
+    "max": 4
+  },
+  "mode": "competitive",
+  "winRule": "objective",
+  "scoringStyle": "objective-only",
+  "categories": [
+    {
+      "key": "won",
+      "label": "Won the game",
+      "labelVi": "Thắng ván",
+      "hint": "Guessed all 5 hidden numbers correctly, or is the only player who has not guessed wrong.",
+      "scope": "player",
+      "input": "bool",
+      "formula": {
+        "type": "sum"
+      },
+      "countsToTotal": false
+    }
+  ],
+  "tiebreakers": [],
+  "sharedVictoryOnTie": false,
+  "endCondition": {
+    "type": "objective",
+    "target": null,
+    "description": "Ends when a player guesses their 5 numbers correctly, or when only one player has not guessed wrong."
+  },
+  "winCondition": "Each player gets one guess. Naming all 5 hidden numbers correctly wins at once; any mistake loses. If everyone else guesses wrong, the last player wins.",
+  "winConditionVi": "Mỗi người chỉ được đoán một lần. Đoán đúng cả 5 số thì thắng ngay, sai một số là thua. Nếu mọi người khác đều đoán sai, người còn lại thắng.",
+  "notes": "family: deduction. No points; record only the winner.",
+  "sources": [
+    {
+      "url": "https://blueorangegames.eu/wp-content/uploads/2026/02/GOT-FIVE_RULES-UK.pdf",
+      "title": "Got Five! Rules (Blue Orange, UK)",
+      "type": "official-rulebook",
+      "section": "End of the game, p. 8"
+    },
+    {
+      "url": "https://www.blueorangegames.com/webroot/img/games/rules/GOT_FIVE_RULES_USA.pdf",
+      "title": "Got Five! Rules (Blue Orange, US)",
+      "type": "official-rulebook",
+      "section": "End of the game, p. 4"
+    }
+  ],
+  "confidence": "high",
+  "needsReview": false
+}

@@ -17,6 +17,15 @@ describe('buildGameBody', () => {
     expect(body.videoUrls).toEqual(['a', 'b']);
     expect(body.weight).toBe(2.5);
   });
+
+  it('omits an empty rules link on create and clears it on edit', () => {
+    const v = { ...gameValuesFrom(undefined), nameEn: 'X' };
+    expect(buildGameBody(v, false).rulesUrl).toBeUndefined();
+    expect(buildGameBody(v, true).rulesUrl).toBeNull();
+    expect(buildGameBody({ ...v, rulesUrl: ' https://a.vn/x ' }, true).rulesUrl).toBe(
+      'https://a.vn/x',
+    );
+  });
 });
 
 describe('validateGame', () => {

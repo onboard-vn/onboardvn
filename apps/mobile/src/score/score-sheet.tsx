@@ -27,6 +27,7 @@ import { PlayerEditor } from './player-editor';
 import { scoreInputRegistry } from './registry';
 import { RoundsTable } from './rounds-table';
 import { RuleNotes } from './rule-notes';
+import { GameRulesLink } from '../features/games/rules-link';
 import { ScoreEntry, ScoreTotalsBar, useScoreEntry } from './score-entry';
 import { SummaryCard } from './summary-card';
 import { usePlaySync } from './use-play-sync';
@@ -138,10 +139,14 @@ export function ScoreSheet({
               ? scoreText('Co-op')
               : template.winRule === 'lowest'
                 ? scoreText('Điểm thấp nhất thắng')
-                : scoreText('Điểm cao nhất thắng')}
+                : template.winRule === 'objective'
+                  ? scoreText('Thắng theo mục tiêu')
+                  : scoreText('Điểm cao nhất thắng')}
             {' · '}
             {template.playerCount?.min}-{template.playerCount?.max} {scoreText('người')}
           </Hint>
+
+          <GameRulesLink slug={template.slug} />
 
           {!detailedOnly && !editingFinal ? (
             <Segmented<SheetMode>

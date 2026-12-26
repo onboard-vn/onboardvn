@@ -13,6 +13,7 @@ export const FACTS_GAME_COLUMNS = [
   'bggId',
   'categories',
   'videoUrls',
+  'rulesUrl',
 ] as const;
 
 export const FACTS_CATEGORY_COLUMNS = ['name', 'nameVi', 'kind', 'bggId'] as const;

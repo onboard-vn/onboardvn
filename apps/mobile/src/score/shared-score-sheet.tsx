@@ -9,6 +9,7 @@ import { CritterKitchenInput } from './custom/critter-kitchen-input';
 import { FinishDialog } from './finish-dialog';
 import { isRoundsGame, needsOutcome, type Player, type Summary } from './model';
 import { RuleNotes } from './rule-notes';
+import { GameRulesLink } from '../features/games/rules-link';
 import { ScoreEntry, ScoreTotalsBar, useScoreEntry } from './score-entry';
 import { tiebreakerNotes } from './model';
 import { sheetStateFromPlay } from './shared-play-state';
@@ -168,6 +169,8 @@ export function SharedScoreSheet({
             </Hint>
             <Button label={scoreText('Về kèo')} tone="ghost" onPress={onExit} />
           </View>
+
+          <GameRulesLink slug={current.game.slug} />
 
           {roster && current.canManage && current.status === 'draft' ? (
             <PlayerEditor sheet={sheet} roster={roster} />

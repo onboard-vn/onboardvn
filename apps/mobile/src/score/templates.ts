@@ -23,6 +23,7 @@ import club21 from '../../../../data/staging/score-templates/feya-s-swamp-2025.j
 import club22 from '../../../../data/staging/score-templates/vantage.json';
 import club23 from '../../../../data/staging/score-templates/abomination-the-heir-of-frankenstein-2019.json';
 import club24 from '../../../../data/staging/score-templates/zoo-tycoon.json';
+import gotFive from '../../../../data/staging/score-templates/got-five.json';
 import { scoreTemplateSchema, type ScoreTemplate } from '@onboard/shared';
 import acquire from '../../../../data/staging/score-templates/acquire-1963.json';
 import flip7 from '../../../../data/staging/score-templates/flip-7.json';
@@ -69,6 +70,7 @@ export const scoreTemplates: Record<string, ScoreTemplate> = Object.fromEntries(
     applejack,
     harmonies,
     orleans,
+    gotFive,
   ].map((raw) => {
     const t = scoreTemplateSchema.parse(raw);
     return [t.slug, t];

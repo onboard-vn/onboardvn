@@ -42,6 +42,7 @@ export const games = pgTable('games', {
     .array()
     .default(sql`'{}'::text[]`)
     .notNull(),
+  rulesUrl: text(),
   imageKey: text(),
   /** Hotlinked cover (BGG CDN) used only when no uploaded image exists. */
   externalImageUrl: text(),

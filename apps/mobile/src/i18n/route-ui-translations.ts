@@ -1061,6 +1061,10 @@ export const routeUiTranslations: Record<string, { vi: string; en: string }> = {
     vi: 'Xem thêm',
     en: 'View more',
   },
+  'Xem luật': {
+    vi: 'Xem luật',
+    en: 'View rules',
+  },
   'Xem trên BoardGameGeek': {
     vi: 'Xem trên BoardGameGeek',
     en: 'View on BoardGameGeek',

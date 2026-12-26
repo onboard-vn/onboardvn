@@ -14,6 +14,7 @@ const vietnameseCopy: Record<string, string> = {
     'Could not calculate the score. Check your entries and try again.',
   'Đã chốt kết quả': 'Results finalized',
   Xong: 'Done',
+  'Thắng theo mục tiêu': 'Win by objective',
   'Từng người': 'By player',
   'Đối chiếu': 'Compare',
   'Đối chiếu điểm': 'Compare scores',
@@ -683,6 +684,10 @@ const englishSourceCopy: ScoreTranslationMap = {
   '(Your cubes in section 3 incl. overflow + 1 if most Reputation) x revealed Wings.': {
     vi: 'Số khối ở khu vực 3 (kể cả phần vượt) + 1 nếu có Uy tín cao nhất, nhân với số biểu tượng Wings đã mở.',
     en: '(Your cubes in section 3 incl. overflow + 1 if most Reputation) x revealed Wings.',
+  },
+  'Guessed all 5 hidden numbers correctly, or is the only player who has not guessed wrong.': {
+    vi: 'Đoán đúng cả 5 số của mình, hoặc là người duy nhất chưa đoán sai.',
+    en: 'Guessed all 5 hidden numbers correctly, or is the only player who has not guessed wrong.',
   },
   '+15 if you flipped 7 different Number cards.': {
     vi: '+15 nếu bạn lật 7 thẻ Number khác nhau.',
