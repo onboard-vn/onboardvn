@@ -19,6 +19,8 @@ describe('anonymous SEO visibility', () => {
   it('never resolves private/token/account paths and uses generic canonical', async () => {
     for (const path of [
       '/account',
+      '/stats',
+      '/play-imports',
       '/events/join/secret',
       '/clubs/join/secret',
       '/admin/games',

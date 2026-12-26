@@ -79,7 +79,7 @@ export async function pageMetadata(
   const path = rawPath.replace(/\/$/, '') || '/';
   const generic = () => ({ ...base('/'), indexable: false });
   if (
-    /^\/(admin|account|my-cafes|login|signup|check-email|forgot-password|reset-password|invite|claim|friends|shelf|wishlist|club|u|meetup)(\/|$)/.test(
+    /^\/(admin|account|my-cafes|login|signup|check-email|forgot-password|reset-password|invite|claim|friends|shelf|wishlist|stats|play-imports|club|u|meetup)(\/|$)/.test(
       path,
     ) ||
     /^\/(clubs|events)\/(new|join|mine)(\/|$)/.test(path) ||
