@@ -53,6 +53,14 @@ OnBoardVN lưu **`bgg_id` và link** tới trang BGG. Từ 2026-10-03 (quyết �
 
 - https://boardgamegeek.com/xmlapi2
 
+Ván chơi công khai được đồng bộ qua `xmlapi2/plays` khi người dùng tự bấm đồng bộ, dùng `BGG_API_TOKEN` ở `apps/api`. Chỉ lưu số liệu ván của chính người đó, trang đồng bộ ghi nguồn BoardGameGeek.
+
+## BG Stats
+
+App ghi ván board game. OnBoardVN đọc file JSON người dùng tự xuất và gửi ván đã chốt sang app bằng link tạo ván của BG Stats.
+
+- https://www.bgstatsapp.com
+
 ## The Gang — công cụ rút nhiệm vụ
 
 Công cụ trong app tham khảo luật chính thức của The Gang và bộ homebrew của cộng đồng. Tên tác giả homebrew được giữ trên các thẻ có thông tin này.

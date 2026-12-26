@@ -1,5 +1,42 @@
 /** Authored shared-feature copy. Keys are exact normalized source strings. */
 const entries: Record<string, string> = {
+  'Xóa ván đã nhập': 'Delete imported plays',
+  'Chỉ xóa bản đã nhập vào OnBoardVN. Dữ liệu gốc không đổi.':
+    'This only deletes the copy in OnBoardVN. The original data stays unchanged.',
+  'Xác nhận xóa': 'Confirm delete',
+  'Đã xóa.': 'Deleted.',
+  'Đây không phải file xuất từ BG Stats.': 'This is not a BG Stats export file.',
+  'Đã nhập {count} ván, bỏ qua {skipped} ván.': 'Imported {count} plays, skipped {skipped}.',
+  'Trong BG Stats, mở phần cài đặt và xuất dữ liệu ra file JSON, rồi chọn file đó ở đây.':
+    'In BG Stats, open the settings and export your data as a JSON file, then choose that file here.',
+  'Nhập lại file mới sẽ cập nhật ván cũ, không tạo ván trùng.':
+    'Importing a newer file updates existing plays without creating duplicates.',
+  'Đã nhập {count} ván': '{count} plays imported',
+  'Đang nhập…': 'Importing…',
+  'Chọn file BG Stats': 'Choose BG Stats file',
+  'Mở OnBoardVN trên trình duyệt để chọn file.': 'Open OnBoardVN in a browser to choose a file.',
+  'Đồng bộ BGG chưa được bật trên máy chủ này.': 'BGG sync is not enabled on this server.',
+  'Thêm username BGG trong trang Tài khoản trước.':
+    'Add your BGG username on the Account page first.',
+  'Mở trang Tài khoản': 'Open the Account page',
+  'Lấy ván công khai của {username}. Sau lần đầu, ván mới tự cập nhật mỗi ngày khi mở trang thống kê.':
+    'Imports the public plays of {username}. After the first sync, new plays update daily when you open the stats page.',
+  'Lần đồng bộ gần nhất: {time}': 'Last synced: {time}',
+  'Đang đồng bộ…': 'Syncing…',
+  'Đồng bộ từ BGG': 'Sync from BGG',
+  'Dữ liệu từ BoardGameGeek': 'Data from BoardGameGeek',
+  'Ván cùng game, cùng ngày có ở nhiều nơi chỉ được tính một lần trong thống kê.':
+    'Plays of the same game on the same day found in several places count once in the stats.',
+  'Đồng bộ ván chơi': 'Sync plays',
+  'Đăng nhập để đồng bộ ván chơi.': 'Sign in to sync your plays.',
+  'Đồng bộ với BG Stats và BoardGameGeek': 'Sync with BG Stats and BoardGameGeek',
+  'Không tìm thấy username BGG này.': 'This BGG username was not found.',
+  'BGG từ chối kết nối. Báo quản trị viên kiểm tra token BGG.':
+    'BGG refused the connection. Ask an administrator to check the BGG token.',
+  'BGG đang không phản hồi. Thử lại sau.': 'BGG is not responding. Try again later.',
+  'Đang đồng bộ BGG, đợi xong rồi xóa.':
+    'A BGG sync is running. Wait for it to finish before deleting.',
+  'Chưa bật đồng bộ BGG.': 'BGG sync is not enabled.',
   '{count} giờ': '{count} h',
   'Board game của tôi': 'My board games',
   'Board game năm {year}': 'Board games in {year}',

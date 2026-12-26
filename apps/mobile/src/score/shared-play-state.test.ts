@@ -20,7 +20,7 @@ describe('shared numeric-record cells', () => {
     id: 'play',
     clubId: null,
     meetupTableId: null,
-    game: { id: 'game', slug: 'acquire-1963', name: 'Acquire' },
+    game: { id: 'game', slug: 'acquire-1963', name: 'Acquire', bggId: 5 },
     template: null,
     setup: null,
     status: 'draft',

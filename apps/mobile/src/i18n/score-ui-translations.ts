@@ -14,6 +14,7 @@ const vietnameseCopy: Record<string, string> = {
     'Could not calculate the score. Check your entries and try again.',
   'Đã chốt kết quả': 'Results finalized',
   Xong: 'Done',
+  'Gửi sang BG Stats': 'Send to BG Stats',
   'Thắng theo mục tiêu': 'Win by objective',
   'Từng người': 'By player',
   'Đối chiếu': 'Compare',

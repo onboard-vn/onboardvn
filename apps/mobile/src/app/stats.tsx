@@ -1,10 +1,12 @@
 import type { PlayStatsDto } from '@onboard/shared';
 import { Link, Stack } from 'expo-router';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { api } from '../api/client';
 import { RequireLogin } from '../auth/require-login';
 import { Page } from '../features/auth/auth-ui';
+import { getImportStatus, startBggSync, waitForBggSync } from '../features/play-imports/api';
+import { isBggSyncDue } from '../features/play-imports/sync-due';
 import { shareStats } from '../features/stats/share-stats';
 import { formatHours, formatNumber, headlineStats, statsTitle } from '../features/stats/stats-text';
 import { useFetch } from '../features/use-fetch';
@@ -167,6 +169,20 @@ function StatsBody({ stats }: { stats: PlayStatsDto }) {
   );
 }
 
+function useBggAutoSync(onUpdated: () => void) {
+  useEffect(() => {
+    const controller = new AbortController();
+    const refresh = async () => {
+      if (!isBggSyncDue(await getImportStatus(controller.signal))) return;
+      await startBggSync();
+      await waitForBggSync(controller.signal);
+      if (!controller.signal.aborted) onUpdated();
+    };
+    refresh().catch(() => {});
+    return () => controller.abort();
+  }, [onUpdated]);
+}
+
 function StatsContent() {
   const [year, setYear] = useState<number | null>(() => new Date().getFullYear());
   const load = useCallback(
@@ -175,6 +191,7 @@ function StatsContent() {
     [year],
   );
   const { data, error, loading, reload } = useFetch(load);
+  useBggAutoSync(reload);
 
   if (error)
     return (
@@ -200,6 +217,9 @@ function StatsContent() {
         <Chip label={t('Tất cả')} selected={year === null} onPress={() => setYear(null)} />
       </View>
       <StatsBody key={String(data.year)} stats={data} />
+      <Link href="/play-imports" style={styles.link}>
+        {t('Đồng bộ với BG Stats và BoardGameGeek')}
+      </Link>
     </>
   );
 }
@@ -233,5 +253,6 @@ const styles = themeStyles(() =>
     month: { flex: 1, alignItems: 'center', gap: 2 },
     column: { width: '100%', borderRadius: 3, backgroundColor: colors.primary },
     error: { color: colors.danger },
+    link: { color: colors.primary, textDecorationLine: 'underline', fontSize: 14 },
   }),
 );

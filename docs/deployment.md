@@ -48,12 +48,13 @@ Compose project riêng `onboard`, network riêng — không đụng container kh
    UPLOADS_DIR=/data/uploads
    GAMEUPC_BASE_URL=
    GAMEUPC_API_KEY=
+   BGG_API_TOKEN=
    ADMIN_EMAIL=<email admin đầu tiên>
 
    API_INTERNAL_URL=http://api:8787
    ```
 
-   `UPLOADS_DIR` phải khớp path volume mount trong `compose.prod.yml` (mặc định `/data/uploads`, đã tạo sẵn owned bởi non-root user trong image). `GAMEUPC_BASE_URL`/`GAMEUPC_API_KEY` để trống nếu chưa tích hợp GameUPC (tính năng tra cứu barcode qua provider ngoài sẽ bị bỏ qua, chỉ dùng dữ liệu local). `TRUST_PROXY=true` đã set sẵn cho service `api` trong `compose.prod.yml` vì Caddy là ingress duy nhất phía trước; khi chạy dev (không qua Caddy) giữ giá trị mặc định `false`.
+   `UPLOADS_DIR` phải khớp path volume mount trong `compose.prod.yml` (mặc định `/data/uploads`, đã tạo sẵn owned bởi non-root user trong image). `GAMEUPC_BASE_URL`/`GAMEUPC_API_KEY` để trống nếu chưa tích hợp GameUPC (tính năng tra cứu barcode qua provider ngoài sẽ bị bỏ qua, chỉ dùng dữ liệu local). `BGG_API_TOKEN` lấy ở https://boardgamegeek.com/applications; để trống thì tắt đồng bộ ván từ BGG, nhập file BG Stats vẫn chạy. `TRUST_PROXY=true` đã set sẵn cho service `api` trong `compose.prod.yml` vì Caddy là ingress duy nhất phía trước; khi chạy dev (không qua Caddy) giữ giá trị mặc định `false`.
 
    **SMTP** (`SMTP_URL` dạng URL nodemailer, ký tự đặc biệt trong mật khẩu phải URL-encode):
    - Gmail app password (0đ, ~500 mail/ngày): bật 2FA cho tài khoản Google → _Security → App passwords_ → tạo mật khẩu 16 ký tự → `smtps://<user>%40gmail.com:<app-password>@smtp.gmail.com:465`. `MAIL_FROM` phải là chính địa chỉ Gmail đó (Gmail ghi đè sender khác).
