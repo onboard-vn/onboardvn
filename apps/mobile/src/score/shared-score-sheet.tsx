@@ -1,4 +1,3 @@
-import { scoreInputRegistry } from './registry';
 import { critterKitchenSetupSchema, type PlayDto, type ScoreTemplate } from '@onboard/shared';
 import { useRef, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -8,15 +7,16 @@ import { Badge, Button, Card, Chip, Heading, Hint } from '../ui/primitives';
 import { themeStyles, colors } from '../ui/theme';
 import { CritterKitchenInput } from './custom/critter-kitchen-input';
 import { FinishDialog } from './finish-dialog';
-import { GenericCategories } from './generic-categories';
 import { isRoundsGame, needsOutcome, type Player, type Summary } from './model';
 import { RuleNotes } from './rule-notes';
+import { ScoreEntry, ScoreTotalsBar, useScoreEntry } from './score-entry';
 import { tiebreakerNotes } from './model';
 import { sheetStateFromPlay } from './shared-play-state';
 import { useSharedPlaySync } from './use-shared-play-sync';
 import { useSheet } from './use-sheet';
 import type { RosterApi } from '../api/plays-types';
 import { PlayerEditor } from './player-editor';
+import { scoreInputRegistry } from './registry';
 import { RoundsTable } from './rounds-table';
 import {
   scoreFeedbackText,
@@ -63,14 +63,18 @@ export function SharedScoreSheet({
     name: row.identity.displayName,
     kind: row.identity.kind,
   }));
+  const [editingFinal, setEditingFinal] = useState(false);
+  const [savingFinal, setSavingFinal] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
   const sheet = useSheet(template, players, {
     actorId: currentUserId,
     saved: sheetStateFromPlay(template, play),
     editableIdentityIds: play.editableIdentityIds,
     canManage: play.canManage,
-    canEdit: play.status === 'draft',
+    canEdit: play.status === 'draft' || editingFinal,
   });
-  const sync = useSharedPlaySync(play.id, currentUserId, play, sheet, onPlayChange);
+  const sync = useSharedPlaySync(play.id, currentUserId, play, sheet, onPlayChange, editingFinal);
+  const entry = useScoreEntry(sheet, play.canManage ? undefined : play.editableIdentityIds);
   const [finishing, setFinishing] = useState(false);
   const [setupPending, setSetupPending] = useState(
     () => usesCritterMealTemplate(play) && !critterKitchenSetupSchema.safeParse(play.setup).success,
@@ -82,12 +86,11 @@ export function SharedScoreSheet({
   };
   const { state } = sheet;
   const current = sync.serverPlay;
-  const CustomInput = scoreInputRegistry[template.slug];
   const guidedCritter = usesCritterMealTemplate(current);
   const setupMissing = guidedCritter && !critterKitchenSetupSchema.safeParse(current.setup).success;
   const setupMustWait = setupPending || setupMissing;
   const roundsGame = isRoundsGame(template);
-  const showRounds = roundsGame && template.slug !== 'critter-kitchen';
+  const showRounds = roundsGame && !scoreInputRegistry[template.slug];
   const finishSummary: Summary = guidedCritter
     ? {
         rows: current.players.map((row) => ({
@@ -111,6 +114,22 @@ export function SharedScoreSheet({
       }
     : sheet.summary;
 
+  const saveFinalEdits = async () => {
+    setSavingFinal(true);
+    try {
+      await sync.saveFinalEdits();
+      setEditingFinal(false);
+    } catch (err) {
+      sync.reportError(err);
+    } finally {
+      setSavingFinal(false);
+    }
+  };
+  const cancelFinalEdits = () => {
+    sync.discardPending();
+    setEditingFinal(false);
+  };
+
   const finalize = async () => {
     if (
       setupPendingRef.current ||
@@ -131,7 +150,16 @@ export function SharedScoreSheet({
 
   return (
     <SafeAreaView edges={['bottom']} style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScoreTotalsBar
+        sheet={sheet}
+        entry={entry}
+        {...(guidedCritter ? { rows: finishSummary.rows, winners: finishSummary.winners } : {})}
+      />
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.column}>
           <View style={styles.header}>
             <Hint>
@@ -213,8 +241,6 @@ export function SharedScoreSheet({
             </Card>
           ) : null}
 
-          <ServerResults play={current} template={template} />
-
           {guidedCritter ? (
             <CritterKitchenInput
               sheet={sheet}
@@ -223,13 +249,13 @@ export function SharedScoreSheet({
               onSetupSaved={onPlayChange}
               onSetupPendingChange={changeSetupPending}
             />
-          ) : CustomInput ? (
-            <CustomInput sheet={sheet} />
           ) : showRounds ? (
             <RoundsTable sheet={sheet} />
           ) : (
-            <GenericCategories sheet={sheet} />
+            <ScoreEntry sheet={sheet} entry={entry} scrollRef={scrollRef} />
           )}
+
+          <ServerResults play={current} template={template} />
 
           {guestActions}
           <RuleNotes notes={tiebreakerNotes(template)} />
@@ -238,18 +264,20 @@ export function SharedScoreSheet({
             <Text style={styles.sync}>
               {sync.error
                 ? scoreText('Một số điểm chưa được lưu.')
-                : sync.unsynced > 0
-                  ? scoreText('Đang lưu điểm…')
-                  : sync.connected
-                    ? scoreText('Điểm đã được lưu.')
-                    : scoreText('Đang kết nối với bàn...')}
+                : editingFinal
+                  ? scoreText('Đang sửa ván đã chốt. Bấm lưu để cập nhật kết quả.')
+                  : sync.unsynced > 0
+                    ? scoreText('Đang lưu điểm…')
+                    : sync.connected
+                      ? scoreText('Điểm đã được lưu.')
+                      : scoreText('Đang kết nối với bàn...')}
             </Text>
             {sync.error ? (
               <Text style={styles.error}>
                 {scoreFeedbackText(sync.error, scoreText('Chưa lưu được điểm.'))}
               </Text>
             ) : null}
-            {sync.blocked && sync.unsynced > 0 ? (
+            {!editingFinal && sync.blocked && sync.unsynced > 0 ? (
               <View style={styles.wrap}>
                 <Button label={scoreText('Thử lưu lại')} tone="ghost" onPress={sync.retrySync} />
                 <Button
@@ -273,7 +301,31 @@ export function SharedScoreSheet({
             {current.status === 'final' ? (
               <>
                 <Badge label={scoreText('Đã chốt kết quả')} />
-                {current.canManage && onStartNewPlay ? (
+                {current.editedAfterFinal ? (
+                  <Hint>{scoreText('Điểm đã được sửa sau khi chốt.')}</Hint>
+                ) : null}
+                {editingFinal ? (
+                  <View style={styles.wrap}>
+                    <Button
+                      label={savingFinal ? scoreText('Đang lưu...') : scoreText('Lưu điểm đã sửa')}
+                      disabled={savingFinal}
+                      onPress={() => void saveFinalEdits()}
+                    />
+                    <Button
+                      label={scoreText('Hủy sửa')}
+                      tone="ghost"
+                      disabled={savingFinal}
+                      onPress={cancelFinalEdits}
+                    />
+                  </View>
+                ) : current.canManage ? (
+                  <Button
+                    label={scoreText('Sửa điểm')}
+                    tone="ghost"
+                    onPress={() => setEditingFinal(true)}
+                  />
+                ) : null}
+                {!editingFinal && current.canManage && onStartNewPlay ? (
                   <Button label={scoreText('Bắt đầu ván mới')} onPress={onStartNewPlay} />
                 ) : null}
               </>

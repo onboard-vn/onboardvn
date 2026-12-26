@@ -75,6 +75,7 @@ export const playRoutes = ({ rateLimit }: { rateLimit: boolean }) =>
             c.req.valid('param').id,
             c.var.user.id,
             c.req.valid('json').ops,
+            c.req.valid('json').editFinal,
           ),
         ),
     )

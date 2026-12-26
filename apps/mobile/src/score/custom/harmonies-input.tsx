@@ -8,6 +8,7 @@ import { colors, themeStyles } from '../../ui/theme';
 import { Flash, PresenceLabel } from '../cell-flash';
 import { GenericCategories } from '../generic-categories';
 import { scorePlayerName } from '../localization';
+import { shownPlayers } from '../score-grid';
 import type { SheetApi } from '../use-sheet';
 import {
   deleteAnimalCardById,
@@ -217,7 +218,7 @@ export function HarmoniesInput({ sheet }: { sheet: SheetApi }) {
           </Hint>
         ) : null}
       </Card>
-      {sheet.state.players.map((player) => {
+      {shownPlayers(sheet).map((player) => {
         const values = sheet.state.values[player.id] ?? {};
         const points =
           sheet.summary.result?.players.find(({ id }) => id === player.id)?.categories ?? {};

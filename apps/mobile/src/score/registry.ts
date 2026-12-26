@@ -19,6 +19,13 @@ export const scoreInputRegistry: Record<string, ScoreInputComponent> = {
   'grand-austria-hotel-deluxe': GrandAustriaInput,
 };
 
+/** These draw their own per-player cards, so comparison cells jump to the player instead. */
+export const customInputSlugs = new Set([
+  'grand-austria-hotel-deluxe',
+  'applejack-2022',
+  'harmonies',
+]);
+
 export const gameGuides: Record<string, GameGuide> = {
   ...strategyGuides,
   ...euroGuides,

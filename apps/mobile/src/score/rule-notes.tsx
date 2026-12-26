@@ -2,7 +2,7 @@ import { StyleSheet, Text } from 'react-native';
 import { Collapsible } from '../ui/primitives';
 import { themeStyles, colors } from '../ui/theme';
 import type { RuleNotes as Notes } from './model';
-import { scoreText } from './localization';
+import { scoreText, templateDataText } from './localization';
 import { useAppPreferences } from '../ui/preferences';
 export function RuleNotes({ notes }: { notes: Notes }) {
   const { language } = useAppPreferences();
@@ -14,7 +14,7 @@ export function RuleNotes({ notes }: { notes: Notes }) {
     <Collapsible defaultOpen title={scoreText('Ghi chú luật')}>
       {lines.map((line) => (
         <Text key={line} style={styles.text}>
-          {scoreText(line)}
+          {templateDataText(line)}
         </Text>
       ))}
     </Collapsible>

@@ -7,9 +7,10 @@ import { Button, Card, Chip, Heading, Hint } from '../ui/primitives';
 import { themeStyles, colors } from '../ui/theme';
 import { useAppPreferences } from '../ui/preferences';
 import { Flash, PresenceLabel } from './cell-flash';
-import { categoryAppliesToAny, categoryApplies, visibleCategories } from './model';
+import { categoryApplies, visibleCategories } from './model';
+import { shownPlayers } from './score-grid';
 import type { SheetApi } from './use-sheet';
-import { scorePlayerName, scoreText, templateScoreText } from './localization';
+import { scorePlayerName, scoreText, templateDataText, templateScoreText } from './localization';
 const asNumber = (v: RawValue | undefined): number =>
   typeof v === 'number' ? v : typeof v === 'boolean' ? Number(v) : 0;
 const asList = (v: RawValue | undefined): number[] =>
@@ -137,7 +138,7 @@ export function CategoryControl({
         <View style={{ gap: 6 }}>
           {(cat.inputs ?? []).map((name) => (
             <View key={name} style={styles.inline}>
-              <Text style={styles.sub}>{scoreText(name)}</Text>
+              <Text style={styles.sub}>{templateDataText(name)}</Text>
               <NumberField
                 value={rec[name] ?? 0}
                 min={0}
@@ -177,7 +178,7 @@ export function CategoryControl({
   }
 }
 
-function CategoryCard({ sheet, cat }: { sheet: SheetApi; cat: ScoreCategory }) {
+export function CategoryCard({ sheet, cat }: { sheet: SheetApi; cat: ScoreCategory }) {
   const { language } = useAppPreferences();
   const { state, summary } = sheet;
   const { players } = state;
@@ -197,7 +198,7 @@ function CategoryCard({ sheet, cat }: { sheet: SheetApi; cat: ScoreCategory }) {
       cat.scope === 'team' ? (
         <Text style={styles.derived}>{computed(players[0]?.id) ?? 0}</Text>
       ) : (
-        players.map((p) => (
+        shownPlayers(sheet).map((p) => (
           <View key={p.id} style={styles.playerRow}>
             <Text style={styles.player}>{scorePlayerName(p)}</Text>
             <Text style={styles.derived}>{computed(p.id) ?? 0}</Text>
@@ -241,7 +242,7 @@ function CategoryCard({ sheet, cat }: { sheet: SheetApi; cat: ScoreCategory }) {
       </Flash>
     );
   } else {
-    body = players.map((p) => {
+    body = shownPlayers(sheet).map((p) => {
       const applies = categoryApplies(cat, p.id, summary, players.length);
       const pts = resultOf(p.id);
       return (
@@ -276,10 +277,10 @@ function CategoryCard({ sheet, cat }: { sheet: SheetApi; cat: ScoreCategory }) {
     <Card>
       <View style={{ gap: 2 }}>
         <Heading>{templateScoreText(cat.labelVi ?? cat.label, cat.label, language)}</Heading>
-        {cat.hint ? <Hint>{scoreText(cat.hint)}</Hint> : null}
+        {cat.hint ? <Hint>{templateDataText(cat.hint)}</Hint> : null}
         {cat.expansion ? (
           <Hint>
-            {scoreText('Bản mở rộng:')} {scoreText(cat.expansion)}
+            {scoreText('Bản mở rộng:')} {templateDataText(cat.expansion)}
           </Hint>
         ) : null}
       </View>
@@ -291,7 +292,11 @@ function CategoryCard({ sheet, cat }: { sheet: SheetApi; cat: ScoreCategory }) {
 export function GenericCategories({ sheet }: { sheet: SheetApi }) {
   useAppPreferences();
   const cats = visibleCategories(sheet.template, sheet.state).filter(
-    (c) => c.scope === 'team' || categoryAppliesToAny(c, sheet.summary, sheet.state.players),
+    (c) =>
+      c.scope === 'team' ||
+      shownPlayers(sheet).some((p) =>
+        categoryApplies(c, p.id, sheet.summary, sheet.state.players.length),
+      ),
   );
   return (
     <>

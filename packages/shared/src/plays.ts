@@ -44,6 +44,9 @@ export const playCreateSchema = z.object({
 });
 export type PlayCreateInput = z.infer<typeof playCreateSchema>;
 
+/** Table hosts must opt in per request, so a stale device cannot overwrite a finished play. */
+const editFinalSchema = z.literal(true).optional();
+
 export const playPatchSchema = z
   .object({
     scoreTemplateId: z.uuid().nullable(),
@@ -63,6 +66,7 @@ export const playPatchSchema = z
         }),
       )
       .max(MAX_PLAY_PLAYERS),
+    editFinal: editFinalSchema,
   })
   .partial();
 export type PlayPatchInput = z.infer<typeof playPatchSchema>;
@@ -79,7 +83,10 @@ export const playValueOpSchema = z.object({
 });
 export type PlayValueOp = z.infer<typeof playValueOpSchema>;
 
-export const playValuesPatchSchema = z.object({ ops: z.array(playValueOpSchema).min(1).max(100) });
+export const playValuesPatchSchema = z.object({
+  ops: z.array(playValueOpSchema).min(1).max(100),
+  editFinal: editFinalSchema,
+});
 export type PlayValuesPatchInput = z.infer<typeof playValuesPatchSchema>;
 
 export const playPresenceSchema = z.object({

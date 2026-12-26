@@ -681,7 +681,7 @@ async function mutate<T>(
   playId: string,
   userId: string,
   fn: (tx: Tx, bundle: PlayBundle) => Promise<T>,
-  tableDraftOnly = false,
+  { tableDraftOnly = false, editFinal = false } = {},
 ): Promise<{ bundle: PlayBundle; result: T }> {
   return db.transaction(async (tx) => {
     const bundle = await repo.loadBundle(playId, tx, true);
@@ -690,7 +690,8 @@ async function mutate<T>(
     if (!access.canView) return notFound();
     if (!access.canEdit) return forbidden();
     if (tableDraftOnly && bundle.play.meetupTableId && bundle.play.status === 'final') {
-      return conflict('Ván trên bàn đã kết thúc');
+      if (!editFinal) return conflict('Ván trên bàn đã kết thúc');
+      if (!(await repo.isTableHost(bundle.play.meetupTableId, userId, tx))) return forbidden();
     }
     const result = await fn(tx, bundle);
     return { bundle, result };
@@ -752,6 +753,7 @@ export async function patchValuesService(
   playId: string,
   userId: string,
   ops: PlayValueOp[],
+  editFinal = false,
 ): Promise<PlayValuesResponse> {
   const { bundle } = await mutate(
     playId,
@@ -854,7 +856,7 @@ export async function patchValuesService(
       await logEvents(tx, b, userId, events);
       return applied;
     },
-    true,
+    { tableDraftOnly: true, editFinal },
   ).then(async (r) => {
     if (r.result.length) emit(r.bundle, r.result);
     return r;
@@ -878,6 +880,20 @@ export async function patchPlayService(
     async (tx, b) => {
       if (b.play.meetupTableId && !(await repo.isTableHost(b.play.meetupTableId, userId, tx)))
         forbidden();
+      if (
+        b.play.meetupTableId &&
+        b.play.status === 'final' &&
+        [
+          input.setup,
+          input.scoreTemplateId,
+          input.startedAt,
+          input.endedAt,
+          input.addPlayers,
+          input.removePlayers,
+        ].some((value) => value !== undefined)
+      ) {
+        conflict('Ván đã chốt chỉ sửa được điểm và kết quả');
+      }
       const events: EventInput[] = [];
       const set: Partial<typeof plays.$inferInsert> = {};
 
@@ -990,7 +1006,7 @@ export async function patchPlayService(
       await bump(tx, b, set);
       await logEvents(tx, b, userId, events);
     },
-    true,
+    { tableDraftOnly: true, editFinal: input.editFinal },
   );
   emit(bundle, []);
   const access = await repo.resolveAccess(bundle.play, bundle.players, userId);

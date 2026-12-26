@@ -1,5 +1,5 @@
 import type { ScoreTemplate } from '@onboard/shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { playsApi as defaultPlaysApi, type PlaysApi } from '../api/plays';
@@ -11,7 +11,6 @@ import { Flash, PresenceLabel } from './cell-flash';
 import { clearDraft, saveDraft, saveResult } from './draft-storage';
 import { FinishDialog } from './finish-dialog';
 import { OrleansCalculator } from './custom/orleans-calculator';
-import { GenericCategories } from './generic-categories';
 import {
   expansionsOf,
   isCoop,
@@ -28,11 +27,12 @@ import { PlayerEditor } from './player-editor';
 import { scoreInputRegistry } from './registry';
 import { RoundsTable } from './rounds-table';
 import { RuleNotes } from './rule-notes';
+import { ScoreEntry, ScoreTotalsBar, useScoreEntry } from './score-entry';
 import { SummaryCard } from './summary-card';
 import { usePlaySync } from './use-play-sync';
 import { useSheet } from './use-sheet';
 import { QUICK_KEY } from '../api/plays-types';
-import { scoreFeedbackText, scorePlayerName, scoreText } from './localization';
+import { scoreFeedbackText, scorePlayerName, scoreText, templateDataText } from './localization';
 import { useAppPreferences } from '../ui/preferences';
 
 export interface ScoreSheetProps {
@@ -46,6 +46,7 @@ export interface ScoreSheetProps {
   api?: PlaysApi;
   actorId?: string;
   restoredFromDraft?: boolean;
+  editingFinal?: boolean;
   onStateChange?: (state: SheetState) => void;
 }
 
@@ -60,6 +61,7 @@ export function ScoreSheet({
   api: playsApi = defaultPlaysApi,
   actorId = CURRENT_IDENTITY_ID,
   restoredFromDraft = !!saved,
+  editingFinal = false,
   onStateChange,
 }: ScoreSheetProps) {
   useAppPreferences();
@@ -69,8 +71,9 @@ export function ScoreSheet({
     allowIncompleteRoster: localPlayers,
   });
   const [customInputGeneration, setCustomInputGeneration] = useState(0);
-  const sync = usePlaySync(playId, sheet, playsApi);
-  const Custom = scoreInputRegistry[template.slug];
+  const sync = usePlaySync(playId, sheet, playsApi, editingFinal);
+  const entry = useScoreEntry(sheet);
+  const scrollRef = useRef<ScrollView>(null);
   const { state } = sheet;
   useEffect(() => {
     onStateChange?.(state);
@@ -123,7 +126,12 @@ export function ScoreSheet({
 
   return (
     <SafeAreaView edges={['bottom']} style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScoreTotalsBar sheet={sheet} entry={entry} />
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.column}>
           <Hint>
             {template.mode === 'coop'
@@ -135,7 +143,7 @@ export function ScoreSheet({
             {template.playerCount?.min}-{template.playerCount?.max} {scoreText('người')}
           </Hint>
 
-          {!detailedOnly ? (
+          {!detailedOnly && !editingFinal ? (
             <Segmented<SheetMode>
               value={state.mode}
               onChange={sheet.setMode}
@@ -148,7 +156,7 @@ export function ScoreSheet({
 
           {localPlayers ? (
             <LocalPlayerEditor sheet={sheet} />
-          ) : playsApi.roster ? (
+          ) : playsApi.roster && !editingFinal ? (
             <PlayerEditor sheet={sheet} roster={playsApi.roster} />
           ) : null}
 
@@ -176,8 +184,6 @@ export function ScoreSheet({
               </View>
             </Card>
           ) : null}
-
-          <SummaryCard sheet={sheet} />
 
           {!detailed && isRankable(template) ? (
             <Card>
@@ -212,7 +218,7 @@ export function ScoreSheet({
                   <Heading>{scoreText('Bản mở rộng')}</Heading>
                   {expansions.map((e) => (
                     <View key={e} style={styles.quickRow}>
-                      <Text style={styles.quickName}>{scoreText(e)}</Text>
+                      <Text style={styles.quickName}>{templateDataText(e)}</Text>
                       <Switch
                         value={state.expansions.includes(e)}
                         onValueChange={() => sheet.toggleExpansion(e)}
@@ -222,12 +228,15 @@ export function ScoreSheet({
                 </Card>
               ) : null}
 
-              {Custom ? (
-                <Custom key={customInputGeneration} sheet={sheet} />
-              ) : isRoundsGame(template) ? (
+              {isRoundsGame(template) && !scoreInputRegistry[template.slug] ? (
                 <RoundsTable sheet={sheet} />
               ) : (
-                <GenericCategories sheet={sheet} />
+                <ScoreEntry
+                  key={customInputGeneration}
+                  sheet={sheet}
+                  entry={entry}
+                  scrollRef={scrollRef}
+                />
               )}
             </>
           ) : isCoop(template) ? (
@@ -236,22 +245,37 @@ export function ScoreSheet({
             </Hint>
           ) : null}
 
+          <SummaryCard sheet={sheet} />
+
           <RuleNotes notes={tiebreakerNotes(template)} />
 
           {playId ? (
             <Card>
               <Text style={styles.sync}>
-                {sync.unsynced > 0 ? scoreText('Đang lưu điểm…') : scoreText('Điểm đã được lưu.')}
+                {editingFinal
+                  ? scoreText('Đang sửa ván đã chốt. Bấm lưu để cập nhật kết quả.')
+                  : sync.unsynced > 0
+                    ? scoreText('Đang lưu điểm…')
+                    : scoreText('Điểm đã được lưu.')}
               </Text>
               {notice ? <Hint>{scoreFeedbackText(notice)}</Hint> : null}
               <View style={styles.wrap}>
-                <Button label={scoreText('Lưu nháp')} tone="ghost" onPress={saveNow} />
-                <Button label={scoreText('Kết thúc ván')} onPress={() => setFinishing(true)} />
+                {editingFinal ? (
+                  <Button label={scoreText('Hủy sửa')} tone="ghost" onPress={() => onExit?.()} />
+                ) : (
+                  <Button label={scoreText('Lưu nháp')} tone="ghost" onPress={saveNow} />
+                )}
+                <Button
+                  label={editingFinal ? scoreText('Lưu điểm đã sửa') : scoreText('Kết thúc ván')}
+                  onPress={() => setFinishing(true)}
+                />
               </View>
             </Card>
           ) : null}
 
-          <Button label={scoreText('Làm lại từ đầu')} tone="ghost" onPress={resetScoreSheet} />
+          {!editingFinal ? (
+            <Button label={scoreText('Làm lại từ đầu')} tone="ghost" onPress={resetScoreSheet} />
+          ) : null}
         </View>
       </ScrollView>
       {playId ? (

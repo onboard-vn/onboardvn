@@ -80,6 +80,7 @@ export function useSharedPlaySync(
   initialPlay: PlayDto,
   sheet: SheetApi,
   onPlayChange?: (play: PlayDto) => void,
+  editingFinal = false,
 ) {
   const { applySnapshot, ackOps, restorePending, replaceSnapshot, state } = sheet;
   const onPlayChangeRef = useRef(onPlayChange);
@@ -184,54 +185,57 @@ export function useSharedPlaySync(
     }
   }, [pending, playId, restored, userId]);
 
-  const flush = useCallback(async () => {
-    while (true) {
-      const activeTask = flushTask.current;
-      if (activeTask) {
-        await activeTask;
-        continue;
-      }
+  const flush = useCallback(
+    async (editFinal = false) => {
+      while (true) {
+        const activeTask = flushTask.current;
+        if (activeTask) {
+          await activeTask;
+          continue;
+        }
 
-      const batch = pendingRef.current;
-      if (batch.length === 0) return;
-      const task = (async () => {
-        const ops = toServerOps(batch, serverPlayRef.current, sheet.template);
-        if (ops.length === 0) {
-          const message = 'Không tìm thấy người chơi cho thay đổi đang chờ.';
-          setBlockedSync(message);
-          throw new Error(message);
+        const batch = pendingRef.current;
+        if (batch.length === 0) return;
+        const task = (async () => {
+          const ops = toServerOps(batch, serverPlayRef.current, sheet.template);
+          if (ops.length === 0) {
+            const message = 'Không tìm thấy người chơi cho thay đổi đang chờ.';
+            setBlockedSync(message);
+            throw new Error(message);
+          }
+          const response = await api<PlayValuesResponse>(`/plays/${playId}/values`, {
+            method: 'PATCH',
+            body: { ops, ...(editFinal ? { editFinal: true } : {}) },
+          });
+          const applied = new Set(response.applied);
+          pendingRef.current = pendingRef.current.filter((op) => !applied.has(op.opId));
+          ackOps(response.applied);
+          applyServerPlay(response.play, true);
+          setError(null);
+          setBlockedSync(null);
+          if (applied.size < batch.length) {
+            const message =
+              'Một số thay đổi chưa được máy chủ áp dụng. Các chỉnh sửa vẫn được giữ trên thiết bị.';
+            setBlockedSync(message);
+            throw new Error(message);
+          }
+        })();
+        flushTask.current = task;
+        try {
+          await task;
+        } catch (err) {
+          setError(err instanceof Error ? err.message : 'Không đồng bộ được điểm.');
+          if (err instanceof ApiError && [400, 401, 403, 404, 409, 422].includes(err.status)) {
+            setBlockedSync(err.message || 'Máy chủ từ chối các chỉnh sửa đang chờ.');
+          }
+          throw err;
+        } finally {
+          if (flushTask.current === task) flushTask.current = null;
         }
-        const response = await api<PlayValuesResponse>(`/plays/${playId}/values`, {
-          method: 'PATCH',
-          body: { ops },
-        });
-        const applied = new Set(response.applied);
-        pendingRef.current = pendingRef.current.filter((op) => !applied.has(op.opId));
-        ackOps(response.applied);
-        applyServerPlay(response.play, true);
-        setError(null);
-        setBlockedSync(null);
-        if (applied.size < batch.length) {
-          const message =
-            'Một số thay đổi chưa được máy chủ áp dụng. Các chỉnh sửa vẫn được giữ trên thiết bị.';
-          setBlockedSync(message);
-          throw new Error(message);
-        }
-      })();
-      flushTask.current = task;
-      try {
-        await task;
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Không đồng bộ được điểm.');
-        if (err instanceof ApiError && [400, 401, 403, 404, 409, 422].includes(err.status)) {
-          setBlockedSync(err.message || 'Máy chủ từ chối các chỉnh sửa đang chờ.');
-        }
-        throw err;
-      } finally {
-        if (flushTask.current === task) flushTask.current = null;
       }
-    }
-  }, [ackOps, applyServerPlay, playId, sheet.template]);
+    },
+    [ackOps, applyServerPlay, playId, sheet.template],
+  );
 
   useEffect(() => {
     if (
@@ -356,8 +360,9 @@ export function useSharedPlaySync(
       });
   }, [applyServerPlay, canManage, playId, serverPlay.outcome, serverPlay.status, state.outcome]);
 
+  const strandedPending = !editingFinal && serverPlay.status === 'final' && pending.length > 0;
   const syncError =
-    restored && serverPlay.status === 'final' && pending.length > 0
+    restored && strandedPending
       ? 'Ván đã được chốt trước khi các thay đổi trên thiết bị này được đồng bộ.'
       : (blockedSync ?? error);
   const discardPending = useCallback(() => {
@@ -374,15 +379,28 @@ export function useSharedPlaySync(
     setError(null);
     void flush().catch(() => undefined);
   }, [flush]);
+  const saveFinalEdits = useCallback(async () => {
+    if (state.outcome !== serverPlayRef.current.outcome) {
+      const play = await api<PlayDto>(`/plays/${playId}`, {
+        method: 'PATCH',
+        body: { outcome: state.outcome, editFinal: true },
+      });
+      applyServerPlay(play, true);
+    }
+    await flush(true);
+  }, [applyServerPlay, flush, playId, state.outcome]);
   return {
     flush,
+    saveFinalEdits,
     unsynced: pending.length,
     connected,
     error: syncError,
     serverPlay,
     restored,
-    blocked: !!blockedSync || (serverPlay.status === 'final' && pending.length > 0),
+    blocked: !!blockedSync || strandedPending,
     discardPending,
     retrySync,
+    reportError: (err: unknown) =>
+      setError(err instanceof Error ? err.message : 'Không đồng bộ được điểm.'),
   };
 }

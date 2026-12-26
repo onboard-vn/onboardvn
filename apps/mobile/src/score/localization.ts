@@ -22,6 +22,16 @@ export function scoreText(source: string, values?: MessageValues): string {
   return t(source, values);
 }
 
+/** Template data comes from the database, so copy without a catalog entry is shown as written. */
+export function templateDataText(source: string): string {
+  const normalized = normalize(source);
+  return [scoreGuideTranslations, scoreUiTranslations].some(
+    (catalog) => Object.hasOwn(catalog, source) || Object.hasOwn(catalog, normalized),
+  )
+    ? scoreText(source)
+    : source;
+}
+
 /** Resolve score feedback that may be a fixed message or a model-generated message. */
 export function scoreFeedbackText(
   source: string,
@@ -76,7 +86,7 @@ export function scoreTieNote(
 /** Template category labels already carry an authored VI/EN pair. */
 export function templateScoreText(vietnamese: string, english: string, language: Language) {
   if (language === 'en') return english;
-  return vietnamese === english ? scoreText(english) : vietnamese;
+  return vietnamese === english ? templateDataText(english) : vietnamese;
 }
 
 export const scoreLocale = (language: Language) => (language === 'en' ? 'en-US' : 'vi-VN');

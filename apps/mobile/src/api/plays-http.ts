@@ -15,6 +15,7 @@ export interface HttpPlaysOptions {
   myUserId: string;
   clubId: string | null;
   tableId: string | null;
+  editFinal?: boolean;
 }
 
 const patchPlay = (id: string, body: object) =>
@@ -22,6 +23,7 @@ const patchPlay = (id: string, body: object) =>
 
 export function createHttpPlaysApi(opts: HttpPlaysOptions): PlaysApi {
   let snap = opts.play;
+  const finalFlag = opts.editFinal ? { editFinal: true } : {};
   const map = () => cellMapFor(opts.template, snap);
 
   const syncTemplateMode = async (quick: boolean) => {
@@ -52,7 +54,7 @@ export function createHttpPlaysApi(opts: HttpPlaysOptions): PlaysApi {
       for (let i = 0; i < mapped.length; i += MAX_OPS) {
         const res = await api<PlayValuesResponse>(`/plays/${playId}/values`, {
           method: 'PATCH',
-          body: { ops: mapped.slice(i, i + MAX_OPS) },
+          body: { ops: mapped.slice(i, i + MAX_OPS), ...finalFlag },
         });
         snap = res.play;
       }
@@ -109,9 +111,10 @@ export function createHttpPlaysApi(opts: HttpPlaysOptions): PlaysApi {
 
     async finish(playId, payload) {
       if (payload.outcome !== undefined)
-        snap = await patchPlay(playId, { outcome: payload.outcome });
+        snap = await patchPlay(playId, { outcome: payload.outcome, ...finalFlag });
       const winners = new Set(payload.winners);
       snap = await patchPlay(playId, {
+        ...finalFlag,
         players: payload.players.map((p) => ({
           identityId: p.identityId,
           isWinnerOverride: winners.has(p.identityId) ? true : null,
