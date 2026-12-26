@@ -28,7 +28,7 @@ Từ 2026-10-02 website là bản web của `apps/mobile` (Caddy phục vụ fil
 
 - **Club** private (owner/admin/member), mã mời lưu hash; Kèo visibility `club` chỉ member hiện tại xem/ghi.
 - **`identities`** (member | guest | external) là đơn vị ngồi bàn và chơi ván. Khách: tên gọi + năm sinh tuỳ chọn, gắn người mời; nhận hồ sơ qua link hoặc yêu cầu được người mời/admin duyệt → gộp vào user trong một transaction.
-- **Ván chơi** (`plays`, `play_players`, `play_events`): pin version score template, server luôn tính lại bằng engine `packages/shared/src/scoring`; sửa theo từng ô (op id idempotent, last-write-wins từng ô), đẩy thay đổi qua SSE `/api/plays/:id/stream`. Ván đã chốt chỉ chủ bàn sửa được điểm/kết quả, và request phải kèm `editFinal: true`; ván được đánh dấu `editedAfterFinal`. Presence giữ trong RAM (một node).
+- **Ván chơi** (`plays`, `play_players`, `play_events`): pin version score template, server luôn tính lại bằng engine `packages/shared/src/scoring`; sửa theo từng ô (op id idempotent, last-write-wins từng ô), đẩy thay đổi qua SSE `/api/plays/:id/stream`. Ván đã chốt chỉ chủ bàn sửa được điểm/kết quả, và request phải kèm `editFinal: true`; ván được đánh dấu `editedAfterFinal`. `GET /api/me/play-stats` tính từ các ván đã chốt mà người dùng có tham gia, chia năm theo giờ Việt Nam (`packages/shared/src/play-stats.ts`). Presence giữ trong RAM (một node).
 - **Đồng bộ club ngoài**: repo public chỉ có interface `ExternalClubSource` + sync service + CLI `sync:club`; adapter cụ thể là plugin private nạp qua `EXTERNAL_CLUB_PLUGIN`/`EXTERNAL_CLUB_BASE_URL`. Dữ liệu club/BGG thô ở `data/private/` (gitignore) và bảng `game_external_metadata` (không trả cho người chưa đăng nhập; bật bằng `SHOW_EXTERNAL_METADATA`).
 
 ## Vì sao Hono thay vì NestJS

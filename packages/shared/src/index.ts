@@ -15,3 +15,4 @@ export * from './users.js';
 export * from './scoring/index.js';
 export * from './identities.js';
 export * from './plays.js';
+export * from './play-stats.js';
